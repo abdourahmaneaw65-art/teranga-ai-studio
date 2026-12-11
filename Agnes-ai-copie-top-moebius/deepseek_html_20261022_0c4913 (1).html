@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moebius Film Library — Bibliothèque narrative</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:#1a0f0a;color:#e8dcc8;min-height:100vh;padding:1rem 1rem 16rem;font-size:14px;line-height:1.5}
+.wrap{max-width:1600px;margin:0 auto}
+header{text-align:center;padding:1.5rem 0;border-bottom:1px solid #3d2418;margin-bottom:1.5rem}
+h1{font-family:Georgia,serif;font-size:2.4rem;font-weight:300;letter-spacing:.02em;margin-bottom:.4rem;background:linear-gradient(135deg,#6bafc4 0%,#d4a56a 50%,#e87b35 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.05}
+.sub{font-family:Georgia,serif;font-style:italic;font-size:.85rem;color:#8a7a5c}
+.kata{font-size:.7rem;letter-spacing:.4em;color:#6bafc4;opacity:.75;text-transform:uppercase;margin-bottom:.5rem}
+.banner{background:linear-gradient(135deg,rgba(107,175,196,.08),rgba(212,165,106,.06));border:1px solid #3d2418;border-left:3px solid #6bafc4;border-radius:4px;padding:1rem 1.15rem;font-size:.78rem;color:#a89578;margin-bottom:1.2rem;line-height:1.65;font-family:Georgia,serif}
+.banner strong{color:#e8dcc8}
+.card{background:#231409;border:1px solid #3d2418;border-radius:4px;margin-bottom:1rem;overflow:hidden}
+.card-head{padding:.85rem 1rem;border-bottom:1px solid #3d2418;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:#d4c5a8;font-weight:600;font-family:Georgia,serif}
+.card-head .badge{font-size:.6rem;padding:.15rem .5rem;border:1px solid #6bafc4;color:#6bafc4;border-radius:2px;letter-spacing:.1em;background:rgba(107,175,196,.15)}
+.card-body{padding:1rem}
+textarea{width:100%;background:#150c06;border:1px solid #3d2418;border-radius:4px;padding:.7rem .85rem;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:.78rem;color:#e8dcc8;outline:none;min-height:80px;resize:vertical;line-height:1.55}
+textarea:focus{border-color:#6bafc4;box-shadow:0 0 0 3px rgba(107,175,196,.15)}
+input[type="number"],input[type="text"]{background:#150c06;border:1px solid #3d2418;border-radius:3px;padding:.35rem .5rem;color:#e8dcc8;font-size:.75rem;font-family:ui-monospace,monospace;outline:none}
+input[type="number"]:focus,input[type="text"]:focus{border-color:#6bafc4}
+.btn{padding:.7rem;border-radius:4px;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:1px solid;transition:all .15s;font-family:Georgia,serif}
+.btn-amber{background:linear-gradient(135deg,rgba(212,165,106,.18),rgba(232,123,53,.1));border-color:#d4a56a;color:#d4a56a}
+.btn-amber:hover:not(:disabled){background:rgba(212,165,106,.28)}
+.btn-amber:disabled{opacity:.3;cursor:not-allowed}
+.btn-slate{background:transparent;border-color:#3d2418;color:#a89578;font-size:.66rem;padding:.5rem;font-family:-apple-system,sans-serif}
+.btn-slate:hover:not(:disabled){color:#6bafc4;border-color:#6bafc4}
+.btn-slate:disabled{opacity:.3;cursor:not-allowed}
+.btn-mega{background:linear-gradient(135deg,#6bafc4,#d4a56a,#e87b35);border:none;color:#1a0f0a;padding:1rem;font-size:.85rem;letter-spacing:.18em;border-radius:5px;box-shadow:0 4px 20px rgba(107,175,196,.3);font-family:Georgia,serif;font-weight:700;width:100%}
+.btn-mega:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 28px rgba(107,175,196,.5)}
+.btn-mega:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-danger{background:rgba(196,69,54,.15);border:1px solid #7f1d1d;color:#f87171;padding:.6rem 1rem;border-radius:4px;font-size:.7rem;cursor:pointer;font-family:Georgia,serif;letter-spacing:.08em}
+.btn-danger:hover{background:rgba(196,69,54,.25)}
+.row{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.row .btn{flex:1;min-width:100px}
+.status{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:#150c06;border:1px solid #3d2418;border-radius:4px;font-size:.72rem;color:#8a7a5c;margin-top:.5rem}
+.status.ok{background:rgba(16,185,129,.08);border-color:#065f46;color:#34d399}
+.status.err{background:rgba(196,69,54,.1);border-color:#7f1d1d;color:#f87171}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#4a3828;flex-shrink:0}
+.status.ok .dot{background:#10b981;box-shadow:0 0 6px #10b981}
+.status.err .dot{background:#c44536}
+.hint{font-size:.68rem;color:#8a7a5c;margin-top:.4rem;font-family:Georgia,serif;font-style:italic}
+.images-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;margin-bottom:.6rem}
+.slot{border:2px dashed #4a3828;border-radius:4px;padding:.5rem;text-align:center;cursor:pointer;position:relative;transition:all .15s;background:#150c06;min-height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem}
+.slot:hover{border-color:#6bafc4;background:rgba(107,175,196,.04)}
+.slot.filled{border-style:solid;border-color:#d4a56a;padding:.3rem}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot .icon{font-size:1.4rem;opacity:.5}
+.slot .txt{font-size:.7rem;color:#a89578;font-family:Georgia,serif}
+.slot img{max-width:100%;max-height:130px;border-radius:3px;display:block;object-fit:cover}
+.slot .rm{position:absolute;top:3px;right:3px;background:rgba(196,69,54,.85);color:#fff;border:none;border-radius:3px;width:20px;height:20px;font-size:.65rem;cursor:pointer;z-index:2}
+.keys-panel{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.key-chip{font-size:.6rem;padding:.2rem .5rem;border:1px solid #3d2418;border-radius:3px;background:#150c06;color:#8a7a5c;font-family:ui-monospace,monospace;display:flex;align-items:center;gap:.3rem}
+.key-chip .dot{width:5px;height:5px;border-radius:50%;background:#10b981}
+.key-chip.slow .dot{background:#e5c15a}
+.key-chip.dead .dot{background:#c44536}
+
+.categories-list{display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem}
+.category{background:#150c06;border:1px solid #3d2418;border-radius:4px;padding:.75rem;transition:border-color .15s}
+.category.enabled{border-color:#4a6b3a}
+.category.enabled:hover{border-color:#6bafc4}
+.cat-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.cat-check{display:flex;align-items:center;gap:.5rem;cursor:pointer;flex:1;min-width:200px}
+.cat-check input{width:16px;height:16px;accent-color:#6bafc4;cursor:pointer;flex-shrink:0}
+.cat-icon{font-size:1.1rem;flex-shrink:0}
+.cat-name{font-family:Georgia,serif;font-size:.85rem;color:#e8dcc8}
+.cat-count-wrap{display:flex;align-items:center;gap:.35rem;font-size:.7rem;color:#8a7a5c;font-family:ui-monospace,monospace}
+.cat-count{width:60px;text-align:center}
+.cat-desc{margin-top:.5rem;min-height:55px;font-size:.7rem}
+.cat-meta{display:flex;justify-content:space-between;align-items:center;margin-top:.4rem;font-size:.65rem;color:#8a7a5c;font-family:ui-monospace,monospace;gap:.5rem;flex-wrap:wrap}
+.cat-meta .combos{color:#6bafc4}
+.cat-preview-btn{background:transparent;border:1px solid #3d2418;color:#8a7a5c;font-size:.6rem;padding:.15rem .4rem;border-radius:2px;cursor:pointer;font-family:ui-monospace,monospace}
+.cat-preview-btn:hover{color:#6bafc4;border-color:#6bafc4}
+.cat-preview{display:none;margin-top:.4rem;background:#231409;border:1px solid #3d2418;border-radius:3px;padding:.5rem;font-size:.62rem;color:#a89578;font-family:ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;line-height:1.5}
+.cat-preview.visible{display:block}
+.planner-summary{margin-top:.75rem;padding:.6rem .8rem;background:rgba(107,175,196,.06);border:1px solid #3d2418;border-left:3px solid #6bafc4;border-radius:4px;font-size:.72rem;color:#a89578;font-family:ui-monospace,monospace}
+.planner-summary strong{color:#6bafc4}
+
+.progress-bar{height:8px;background:#150c06;border-radius:4px;overflow:hidden;margin-bottom:.4rem}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#6bafc4,#d4a56a,#e87b35);width:0%;transition:width .3s;border-radius:4px}
+.progress-bar .fill.done{background:linear-gradient(90deg,#10b981,#34d399)}
+.progress-pct{font-family:Georgia,serif;font-size:1.1rem;color:#6bafc4;text-align:center;margin-bottom:1rem}
+.result-category{margin-bottom:1.5rem;border-top:1px solid #3d2418;padding-top:.8rem}
+.result-category h3{font-family:Georgia,serif;font-size:.95rem;color:#d4a56a;margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.result-category h3 .cat-stat{font-size:.7rem;color:#6bafc4;font-family:ui-monospace,monospace;font-weight:400}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.result-card{background:#231409;border:1px solid #3d2418;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .3s,box-shadow .3s}
+.result-card.pending{border-color:#4a3828;opacity:.85}
+.result-card.generating{border-color:#d4a56a;box-shadow:0 0 14px rgba(212,165,106,.35)}
+.result-card.done{border-color:#6bafc4}
+.result-card.error{border-color:#7f1d1d}
+.result-img{aspect-ratio:9/16;background:#0a0603;display:flex;align-items:center;justify-content:center;position:relative;min-height:200px;overflow:hidden}
+.result-img img{width:100%;height:100%;object-fit:cover;display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-img .load{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem;color:#4a3828;font-size:.65rem;font-family:ui-monospace,monospace;padding:.5rem;text-align:center;position:relative;overflow:hidden}
+.result-img .load::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(107,175,196,.08) 50%,transparent 70%);animation:shim 1.8s linear infinite;pointer-events:none}
+@keyframes shim{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.result-img .load .spin{width:20px;height:20px;border:2px solid rgba(212,165,106,.25);border-top-color:#d4a56a;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-img .err{color:#f87171;font-size:.62rem;padding:.5rem;text-align:center;display:flex;flex-direction:column;gap:.3rem}
+.result-img .err small{color:#8a7a5c;font-size:.55rem;font-family:ui-monospace,monospace}
+.result-meta{padding:.5rem;border-top:1px solid #3d2418;display:flex;justify-content:space-between;align-items:center;gap:.3rem;font-size:.6rem;font-family:ui-monospace,monospace;color:#8a7a5c}
+.result-meta a{color:#6bafc4;text-decoration:none;font-size:.7rem;padding:.15rem .4rem;border:1px solid #3d2418;border-radius:2px}
+.result-meta a:hover{border-color:#6bafc4}
+
+.panel{position:fixed;bottom:0;left:0;right:0;z-index:40}
+.handle{background:#231409;border-top:2px solid #d4a56a;padding:.55rem 1rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;gap:.5rem}
+.handle .toggle{font-family:ui-monospace,monospace;font-size:.72rem;color:#6bafc4;letter-spacing:.1em;flex-shrink:0}
+.handle .latest{font-size:.72rem;color:#a89578;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;padding-left:.5rem}
+.handle button{font-size:.6rem;padding:.2rem .5rem;border:1px solid #3d2418;border-radius:3px;background:transparent;color:#8a7a5c;cursor:pointer;font-family:-apple-system,sans-serif}
+.handle button:hover{color:#6bafc4;border-color:#6bafc4}
+.panel-content{background:#150c06;border-top:1px solid #3d2418;max-height:55vh;overflow-y:auto}
+.panel-content.hidden{display:none}
+.human-log{max-height:100px;overflow-y:auto;padding:.6rem 1rem;border-bottom:1px solid #3d2418;font-family:ui-monospace,monospace;font-size:.7rem}
+.human-log>div{margin-bottom:.2rem}
+.human-log .t{color:#4a3828}
+.human-log .m{color:#a88b4a}
+.debug-log{max-height:240px;overflow-y:auto;padding:.6rem 1rem;font-family:ui-monospace,monospace;font-size:.66rem;line-height:1.5}
+.debug-log>div{margin-bottom:.15rem;word-break:break-word}
+.debug-log .t{color:#4a3828}
+.debug-log .info{color:#a89578}
+.debug-log .ok{color:#a88b4a}
+.debug-log .warn{color:#e5c15a}
+.debug-log .err{color:#f87171}
+.debug-log .api{color:#6bafc4}
+.toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-120px);background:#231409;border:1px solid #3d2418;border-left:3px solid #6bafc4;border-radius:4px;padding:.75rem 1.2rem;font-size:.8rem;z-index:1000;opacity:0;transition:transform .3s,opacity .3s;max-width:90vw;text-align:center;font-family:Georgia,serif}
+.toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left-color:#10b981}
+.toast.error{border-left-color:#c44536}
+.toast.warn{border-left-color:#e5c15a}
+.status-bar{position:fixed;bottom:60px;left:0;right:0;background:#231409;border-top:1px solid #3d2418;padding:.5rem 1rem;font-size:.7rem;font-family:ui-monospace,monospace;color:#e8dcc8;display:flex;align-items:center;gap:.5rem;transform:translateY(100%);transition:transform .3s;z-index:30}
+.status-bar.visible{transform:translateY(0)}
+.status-bar .spinner{width:12px;height:12px;border:2px solid rgba(212,165,106,.2);border-top-color:#d4a56a;border-radius:50%;animation:spin .8s linear infinite}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#150c06}
+::-webkit-scrollbar-thumb{background:#4a3828;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#6bafc4}
+@media(min-width:900px){.result-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="kata">✦ Moebius Film Library ✦</div>
+<h1>Bibliothèque d'Images pour Film</h1>
+<p class="sub">Analyse faciale précise · Catégories libres · Bibliothèque narrative complète</p>
+</header>
+
+<div class="banner">
+<strong>Pipeline :</strong> Uploadez votre portrait → l'IA analyse <strong>uniquement le visage</strong> (40-55 mots, jamais le corps) → description réutilisée comme ancre d'identité pour toutes les images. Cochez vos catégories, choisissez combien d'images par catégorie. Chaque image varie cadrage/lumière/expression pour éviter les répétitions.
+</div>
+
+<section class="card">
+<div class="card-head"><span>🔑 Clés API</span><span class="badge" id="keyBadge">0 clé</span></div>
+<div class="card-body">
+<textarea id="keysInput" placeholder="Collez vos clés API ici, une par ligne :&#10;sk-xxxxxxxxxxxx&#10;sk-yyyyyyyyyyyy" autocomplete="off" spellcheck="false"></textarea>
+<div class="row">
+<button class="btn btn-amber" id="validateBtn">⚡ Valider les clés</button>
+<button class="btn btn-slate" id="clearKeysBtn" style="flex:0 0 auto;min-width:80px;">Effacer</button>
+</div>
+<div class="keys-panel" id="keysPanel"></div>
+<div class="status" id="keyStatus"><span class="dot"></span><span id="keyStatusText">Aucune clé enregistrée</span></div>
+<div class="hint">Validation parallèle · Rotation adaptative · Failover automatique.</div>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><span>🖼️ Portrait de référence</span><span class="badge" id="refBadge">0 image</span></div>
+<div class="card-body">
+<p class="hint">1 à 5 photos (face, profil, 3/4). Une photo nette suffit — plus vous en mettez, plus la description sera fine.</p>
+<div class="images-grid" id="imagesGrid"></div>
+<div class="row">
+<button class="btn btn-slate" id="addImageBtn">＋ Ajouter une image</button>
+</div>
+<div class="row">
+<button class="btn btn-amber" id="analyzeBtn" disabled>🔍 Analyser le visage</button>
+</div>
+<div class="status" id="analyzeStatus"><span class="dot"></span><span id="analyzeStatusText">En attente d'images</span></div>
+<div style="margin-top:1rem;">
+<label style="font-size:.7rem;color:#8a7a5c;display:block;margin-bottom:.3rem;">📝 Description du visage (modifiable — injectée dans tous les prompts) :</label>
+<textarea id="charDescInput" placeholder="Description du visage : âge apparent, genre, teint, forme du visage, yeux, sourcils, nez, lèvres, cheveux, barbe, marques distinctives..." style="min-height:80px;"></textarea>
+<div class="hint">Vous pouvez aussi écrire cette description à la main sans uploader d'image.</div>
+</div>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><span>🎨 Style visuel global</span></div>
+<div class="card-body">
+<textarea id="styleInput" style="min-height:60px;">Drawn in the style of a 1970s Franco-Belgian sci-fi comic (Moebius, Métal Hurlant). Clean, unbroken 'ligne claire' ink contours with intricate fine cross-hatching for texture. Muted dusty pastel color palette: pale ochre, rose, soft turquoise, pale yellow. Atmospheric perspective, deep silence, surrealism, detailed linework, flat color fills with subtle gradients, masterpiece illustration.</textarea>
+<div class="hint">Préfixé à chaque prompt. Modifiez pour changer l'esthétique de toute la bibliothèque.</div>
+</div>
+</section>
+
+<section class="card">
+<div class="card-head"><span>🎬 Plan de la bibliothèque</span><span class="badge" id="plannerBadge">0 image</span></div>
+<div class="card-body">
+<p class="hint">Cochez les catégories, réglez le nombre d'images, personnalisez le prompt si besoin. Placeholders : <code style="color:#6bafc4">{CHARACTER}</code> = description du visage, <code style="color:#6bafc4">{EXPRESSION}</code>, <code style="color:#6bafc4">{FRAMING}</code>, <code style="color:#6bafc4">{LIGHTING}</code>...</p>
+<div id="categoriesList" class="categories-list"></div>
+<div class="row">
+<button class="btn btn-slate" id="addCategoryBtn" style="flex:1;">＋ Catégorie personnalisée</button>
+<button class="btn btn-slate" id="resetPlannerBtn" style="flex:0 0 auto;min-width:120px;">↺ Réinitialiser</button>
+</div>
+<div class="planner-summary" id="plannerSummary">Aucune catégorie active.</div>
+<button class="btn btn-mega" id="generateBtn" disabled style="margin-top:1rem;">✦ Générer la bibliothèque</button>
+<div class="row" style="margin-top:.5rem;">
+<button class="btn btn-danger hidden" id="stopBtn" style="flex:0 0 auto;">⏹ Stopper</button>
+</div>
+</div>
+</section>
+
+<section class="card hidden" id="resultsCard">
+<div class="card-head"><span>📚 Bibliothèque générée</span><span class="badge" id="resultsBadge">0 / 0</span></div>
+<div class="card-body">
+<div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+<div class="progress-pct" id="progressPct">0%</div>
+<div id="resultsRoot"></div>
+</div>
+</section>
+
+</div>
+
+<div class="panel">
+<div class="handle" id="panelHandle">
+<span class="toggle" id="panelToggle">▼ CONSOLE</span>
+<span class="latest" id="humanLatest">Prêt.</span>
+<button id="copyConsoleBtn">Copier</button>
+<button id="clearConsoleBtn">Effacer</button>
+</div>
+<div class="panel-content hidden" id="panelContent">
+<div class="human-log" id="humanLog"></div>
+<div class="debug-log" id="debugLog"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText">Message</span></div>
+<div class="status-bar" id="statusBar"><div class="spinner"></div><span id="statusText">Préparation…</span></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// CONFIG — Optimisé pour précision faciale + vitesse
+// ============================================================
+const API_BASE = 'https://apihub.agnes-ai.com/v1';
+const MODEL_TEXT = 'agnes-2.5-flash';
+const MODEL_IMAGE = 'agnes-image-2.5-flash';
+const IMAGE_SIZE = '1024x1792';
+const MAX_CONCURRENT = 8;       // plus large pour aller plus vite
+const MAX_ATTEMPTS = 5;          // moins de tentatives = plus rapide
+const VISION_TIMEOUT = 45000;    // 45 s suffisent
+const IMAGE_TIMEOUT = 120000;    // 120 s au lieu de 180 s
+const WORKER_COUNT = 8;
+const ADAPTIVE_DELAY = 2500;
+
+// ============================================================
+// STYLE MOEBIUS — identique à celui qui marchait bien
+// ============================================================
+const MOEBIUS_STYLE = "Drawn in the style of a 1970s Franco-Belgian sci-fi comic (Moebius, Métal Hurlant). Clean, unbroken 'ligne claire' ink contours with intricate fine cross-hatching for texture. Muted dusty pastel color palette: pale ochre, rose, soft turquoise, pale yellow. Atmospheric perspective, deep silence, surrealism, detailed linework, flat color fills with subtle gradients, masterpiece illustration.";
+
+// ============================================================
+// PROMPT DE VISION — STRICTEMENT FACIAL, JAMAIS LE CORPS
+// ============================================================
+const VISION_SYS = "You are a precise portrait describer for film casting and illustration. Analyze ONLY the FACE and HEAD of the primary person. Output ONE paragraph in English, 40-55 words, in this exact order: apparent age (numeric range) and gender · skin tone · face shape and jawline · eyes (shape, color, eyelid) · eyebrows (shape, color) · nose (shape, bridge) · lips (shape, fullness) · hair (color, length, texture, hairline) · facial hair if any · distinctive marks (moles, scars, freckles, glasses). Do NOT describe body, clothing, background, pose, art style, palette, mood or atmosphere. Be specific, concrete and neutral. No bullets. No line breaks.";
+
+const VISION_USER = "Describe the face and head of the primary person. Focus on the identity features that make this face unique and recognizable.";
+
+// ============================================================
+// VARIATIONS GÉNÉRIQUES (custom + fallback)
+// ============================================================
+const GENERIC_VARIATIONS = {
+  FRAMING: ['wide establishing shot', 'medium shot', 'close-up detail', 'low angle view', 'high aerial view', 'over-the-shoulder framing'],
+  LIGHTING: ['soft golden hour light', 'diffuse overcast daylight', 'dramatic side lighting', 'cool blue moonlight', 'warm interior lamplight', 'neon-lit night'],
+  MOOD: ['calm and contemplative', 'tense and dramatic', 'joyful and bright', 'melancholic and quiet', 'mysterious and atmospheric', 'hopeful and serene']
+};
+
+// ============================================================
+// CATÉGORIES — pondérées vers le close-up pour la précision du visage
+// ============================================================
+const DEFAULT_CATEGORIES = [
+  {
+    id: 'portraits',
+    name: 'Portraits du personnage',
+    icon: '👤',
+    enabled: true,           // SEULE catégorie activée par défaut
+    count: 10,
+    // Template SIMPLE et ANCRÉ : la description en premier, "same exact face" à la fin
+    template: '{FRAMING}, {CHARACTER}. {EXPRESSION}, {LIGHTING}, {BACKGROUND}. Fine art portrait, identity strictly preserved.',
+    variations: {
+      // Cadrages pondérés vers le CLOSE-UP (8 sur 8 sont des plans serrés)
+      FRAMING: [
+        'Extreme close-up on the face',
+        'Extreme close-up on the face',
+        'Tight close-up portrait',
+        'Close-up portrait, from the shoulders up',
+        'Close-up portrait, from the shoulders up',
+        'Bust shot, head and shoulders',
+        'Bust shot, head and shoulders',
+        'Medium close-up portrait'
+      ],
+      // Expressions SUBTILES (gardent l'identité intacte)
+      EXPRESSION: [
+        'with a calm neutral expression',
+        'with a subtle warm smile',
+        'with a slight thoughtful gaze',
+        'looking directly at the viewer',
+        'with a serious focused expression',
+        'with a gentle melancholic look',
+        'with a hint of curiosity',
+        'with a peaceful serene expression',
+        'with a slight knowing smile',
+        'with a determined look'
+      ],
+      // Lumières variées mais flatteuses
+      LIGHTING: [
+        'soft golden hour light',
+        'diffuse overcast daylight',
+        'gentle warm interior light',
+        'cool blue moonlight',
+        'dramatic side lighting',
+        'soft window light',
+        'warm afternoon sun',
+        'moody chiaroscuro lighting'
+      ],
+      // Décors neutres (n'attirent pas l'œil hors du visage)
+      BACKGROUND: [
+        'against a plain neutral background',
+        'against a soft blurred backdrop',
+        'against a subtle gradient',
+        'against a simple flat wall',
+        'against atmospheric haze'
+      ]
+    }
+  },
+  {
+    id: 'family',
+    name: 'Personnage + Famille',
+    icon: '👨‍👩‍👧',
+    enabled: false,
+    count: 8,
+    template: '{CHARACTER} together with {FAMILY_MEMBER}. {ACTION}, {SETTING}, {LIGHTING}. Facial identity of the protagonist preserved.',
+    variations: {
+      FAMILY_MEMBER: ['his father, an older weathered man', 'his mother, a warm middle-aged woman', 'his younger sister', 'his older brother', 'his grandmother, silver-haired and gentle', 'his grandfather, stoic and lined', 'his entire family gathered around'],
+      ACTION: ['sharing a quiet meal', 'walking side by side', 'in animated conversation', 'in a tender embrace', 'sitting in comfortable silence', 'laughing together'],
+      SETTING: ['in a family kitchen', 'in a modest living room', 'in a garden', 'on a park bench', 'on the porch of a house', 'at a long dining table'],
+      LIGHTING: ['warm afternoon sunlight', 'soft morning glow', 'cozy evening lamplight', 'gentle window light']
+    }
+  },
+  {
+    id: 'friends',
+    name: 'Personnage + Amis',
+    icon: '🧑‍🤝‍🧑',
+    enabled: false,
+    count: 8,
+    template: '{CHARACTER} with {FRIEND_TYPE}. {ACTION}, {SETTING}, {LIGHTING}. Facial identity of the protagonist preserved.',
+    variations: {
+      FRIEND_TYPE: ['a close friend', 'two close friends', 'a group of three friends', 'a childhood friend', 'a diverse group of friends'],
+      ACTION: ['laughing together', 'walking down the street', 'sharing drinks at a table', 'playing a board game', 'deep in conversation', 'sitting on a rooftop at sunset', 'embracing after a long time apart'],
+      SETTING: ['in a city street', 'on a café terrace', 'in a park', 'in a small apartment', 'in a lively bar', 'on a beach'],
+      LIGHTING: ['golden hour glow', 'neon night lights', 'warm afternoon sun', 'soft evening blue']
+    }
+  },
+  {
+    id: 'strangers',
+    name: 'Personnage + Inconnus',
+    icon: '👥',
+    enabled: false,
+    count: 5,
+    template: '{CHARACTER} surrounded by {STRANGER_SCENE}, {SETTING}, {LIGHTING}. Facial identity preserved.',
+    variations: {
+      STRANGER_SCENE: ['anonymous passersby going about their day', 'a busy market crowd', 'a commuter crowd on a platform', 'a queue of strangers waiting', 'a festival crowd in motion'],
+      SETTING: ['on a grand city boulevard', 'in a train station', 'in a bustling marketplace', 'on a subway platform', 'in a festival square'],
+      LIGHTING: ['harsh midday light', 'neon evening glow', 'overcast grey light', 'golden hour warmth']
+    }
+  },
+  {
+    id: 'jobs',
+    name: 'Personnage au travail (métiers)',
+    icon: '🔧',
+    enabled: false,
+    count: 15,
+    template: '{CHARACTER}, working as {JOB}, {ACTION}, {WORKPLACE}, {LIGHTING}. Facial identity preserved.',
+    variations: {
+      JOB: ['a baker', 'a grocer', 'a doctor', 'a schoolteacher', 'a farmer', 'a mechanic', 'a painter', 'a librarian', 'a fisherman', 'a carpenter', 'a postman', 'a chef', 'a nurse', 'a bus driver', 'a tailor', 'a bartender', 'a florist', 'a bookseller', 'a plumber', 'a photographer'],
+      ACTION: ['at work, mid-task', 'focused on their craft', 'in action on the job', 'pausing to look up'],
+      WORKPLACE: ['in a bakery kitchen', 'in a small grocery shop', 'in a bright clinic', 'in a classroom', 'in a farm field', 'in a garage workshop', 'in an art studio', 'in a library aisle', 'on a fishing boat', 'in a carpentry shop'],
+      LIGHTING: ['morning light', 'fluorescent indoor light', 'warm workspace glow', 'afternoon sun through windows']
+    }
+  },
+  {
+    id: 'sports',
+    name: 'Personnage sportif',
+    icon: '⚽',
+    enabled: false,
+    count: 10,
+    template: '{CHARACTER}, {SPORT_ACTION}, {SPORT_LOCATION}, {LIGHTING}. Facial identity preserved.',
+    variations: {
+      SPORT_ACTION: ['running', 'swimming', 'playing football', 'playing tennis', 'climbing a rock face', 'cycling', 'boxing', 'surfing', 'skiing', 'practicing yoga', 'shooting a basketball', 'rowing on a river'],
+      SPORT_LOCATION: ['on a running track', 'in a swimming pool', 'on a football pitch', 'on a tennis court', 'on a cliff face', 'on a mountain road', 'in a boxing ring', 'on a beach', 'on a snowy slope', 'in a sunlit studio'],
+      LIGHTING: ['early morning light', 'golden hour glow', 'dramatic stadium lights', 'overcast daylight']
+    }
+  },
+  {
+    id: 'locations',
+    name: 'Personnage dans un lieu',
+    icon: '🏙️',
+    enabled: false,
+    count: 10,
+    template: '{CHARACTER} in {LOCATION}. {POSE}, {LIGHTING}. Facial identity preserved.',
+    variations: {
+      LOCATION: ['a narrow medieval street', 'a vast desert', 'a misty forest', 'a mountain summit', 'a seaside dock', 'the ruins of a cathedral', 'a futuristic city', 'a quiet village square', 'an abandoned factory', 'inside a train carriage', 'a riverbank at dusk'],
+      POSE: ['standing still and observing', 'walking slowly', 'lost in thought', 'waiting for something', 'looking out into the distance'],
+      LIGHTING: ['dawn light', 'dusk glow', 'harsh midday sun', 'night under stars', 'atmospheric fog']
+    }
+  },
+  {
+    id: 'landscapes',
+    name: 'Paysages sans personnage',
+    icon: '🌄',
+    enabled: false,
+    count: 10,
+    template: '{LANDSCAPE_TYPE}, {ATMOSPHERE}, {LIGHTING}, no people',
+    variations: {
+      LANDSCAPE_TYPE: ['rolling hills with a lone tree', 'a vast desert with distant mesas', 'a misty pine forest', 'a rocky coastline', 'snow-capped mountains', 'a tranquil lake', 'a field of tall grass', 'a volcanic plateau', 'a canyon carved by an ancient river'],
+      ATMOSPHERE: ['silent and immense', 'dreamlike and hazy', 'desolate and beautiful', 'serene and untouched', 'mysterious and brooding'],
+      LIGHTING: ['golden hour warmth', 'blue hour stillness', 'harsh noon clarity', 'dawn mist', 'dusk afterglow']
+    }
+  },
+  {
+    id: 'interiors',
+    name: 'Intérieurs sans personnage',
+    icon: '🚪',
+    enabled: false,
+    count: 8,
+    template: '{INTERIOR_TYPE}, {DETAIL}, {LIGHTING}, empty, no people',
+    variations: {
+      INTERIOR_TYPE: ['an old library', 'a dusty workshop', 'a forgotten attic', 'a train station hall', 'a small chapel', 'a kitchen at dawn', 'a cluttered study', 'an empty classroom'],
+      DETAIL: ['with scattered objects', 'with dust suspended in the air', 'with light streaming through a window', 'with long shadows on the floor', 'with signs of recent habitation'],
+      LIGHTING: ['single window light', 'candlelight', 'cool moonlight', 'warm late-afternoon sun']
+    }
+  },
+  {
+    id: 'secondary',
+    name: 'Casting secondaire SANS le personnage',
+    icon: '🎭',
+    enabled: false,
+    count: 8,
+    template: '{SECONDARY_CHARACTER}, {ACTION}, {SETTING}, {LIGHTING}, no protagonist',
+    variations: {
+      SECONDARY_CHARACTER: ['his father, an older weathered man', 'his mother, a warm middle-aged woman', 'his best friend', 'his younger sister', 'his older brother', 'his grandmother', 'a group of his friends', 'a stranger from the street'],
+      ACTION: ['standing alone', 'in deep thought', 'mid-conversation', 'walking away', 'looking off-frame'],
+      SETTING: ['on a city street', 'in a room', 'in a park', 'in a café', 'at a bus stop'],
+      LIGHTING: ['soft window light', 'overcast daylight', 'warm lamplight', 'cool evening blue']
+    }
+  },
+  {
+    id: 'vehicles',
+    name: 'Véhicules',
+    icon: '🚗',
+    enabled: false,
+    count: 6,
+    template: '{VEHICLE}, {CONTEXT}, {LIGHTING}',
+    variations: {
+      VEHICLE: ['a vintage car', 'a motorcycle', 'a small fishing boat', 'a bicycle', 'a rusty pickup truck', 'a steam train engine', 'a hot air balloon', 'a sailboat'],
+      CONTEXT: ['parked on a deserted road', 'moving through a landscape', 'abandoned in a field', 'silhouetted against the horizon', 'reflected in still water'],
+      LIGHTING: ['dusk glow', 'golden hour', 'overcast grey', 'moonlit night']
+    }
+  },
+  {
+    id: 'props',
+    name: 'Objets / Props narratifs',
+    icon: '📜',
+    enabled: false,
+    count: 8,
+    template: 'close-up of {OBJECT}, {CONTEXT}, {LIGHTING}',
+    variations: {
+      OBJECT: ['an old handwritten letter', 'a pocket watch', 'a worn leather journal', 'a faded photograph', 'a brass key', 'a broken compass', 'a single flower in a vase', 'a stack of books', 'a magnifying glass', 'an old radio'],
+      CONTEXT: ['on a wooden table', 'in an empty room', 'held by unseen hands', 'resting on fabric', 'on dusty ground', 'beside a window'],
+      LIGHTING: ['warm side light', 'soft window light', 'dramatic chiaroscuro', 'cool moonlight']
+    }
+  },
+  {
+    id: 'animals',
+    name: 'Animaux',
+    icon: '🐺',
+    enabled: false,
+    count: 6,
+    template: '{ANIMAL}, {CONTEXT}, {LIGHTING}',
+    variations: {
+      ANIMAL: ['a lone wolf', 'a stray cat', 'a flock of birds in flight', 'a horse', 'a deer', 'a crow', 'a dog', 'a fox'],
+      CONTEXT: ['in a misty forest', 'on a city rooftop', 'in an open field', 'on a windowsill', 'at the edge of a road'],
+      LIGHTING: ['dawn light', 'dusk glow', 'overcast grey', 'moonlight']
+    }
+  },
+  {
+    id: 'crowds',
+    name: 'Foules / Ambiances urbaines',
+    icon: '🌆',
+    enabled: false,
+    count: 6,
+    template: 'a {CROWD_TYPE}, {SETTING}, {ATMOSPHERE}, no distinguishable individual faces',
+    variations: {
+      CROWD_TYPE: ['bustling crowd', 'silent procession', 'festival crowd', 'commuter rush', 'street market crowd', 'evening promenade'],
+      SETTING: ['in a wide city square', 'in a narrow street', 'in a train station', 'in a market', 'on a bridge'],
+      ATMOSPHERE: ['chaotic and alive', 'orderly and quiet', 'joyful and bright', 'tense and hushed', 'somber and slow']
+    }
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  apiKeys: [],
+  keyHealth: [],
+  keyScores: [],
+  images: [],
+  imageNames: [],
+  categories: [],
+  results: {},
+  isRunning: false,
+  stopRequested: false,
+  activeRequests: 0,
+  humanLog: [],
+  debugLog: [],
+  plannedTotal: 0
+};
+
+// ============================================================
+// UTILS
+// ============================================================
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowTime = () => new Date().toLocaleTimeString('fr-FR', { hour12: false });
+const sanitize = t => String(t == null ? '' : t)
+  .replace(/[\u2018\u2019\u201B\u2032\u02BC]/g, "'")
+  .replace(/[\u201C\u201D\u201F\u2033]/g, '"')
+  .replace(/\u2013|\u2014/g, '-')
+  .replace(/\u2026/g, '...')
+  .replace(/[\u200B-\u200D\uFEFF]/g, '')
+  .replace(/\u00A0|\u202F/g, ' ');
+const uid = () => 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+function human(msg) {
+  state.humanLog.push({ t: nowTime(), m: msg });
+  if (state.humanLog.length > 200) state.humanLog.shift();
+  const el = $('humanLatest'); if (el) el.textContent = msg;
+  renderHuman();
+}
+function renderHuman() {
+  const el = $('humanLog'); if (!el) return;
+  el.innerHTML = state.humanLog.slice(-60).map(e => `<div><span class="t">${e.t}</span> <span class="m">${esc(e.m)}</span></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function debug(msg, level = 'info') {
+  state.debugLog.push({ t: nowTime(), m: msg, c: level });
+  if (state.debugLog.length > 800) state.debugLog.shift();
+  renderDebug();
+}
+function renderDebug() {
+  const el = $('debugLog'); if (!el) return;
+  el.innerHTML = state.debugLog.slice(-300).map(e => `<div><span class="t">${e.t}</span> <span class="${e.c}">${esc(e.m)}</span></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function toast(msg, type = 'success', dur = 2800) {
+  const t = $('toast');
+  t.className = `toast ${type} visible`;
+  $('toastText').textContent = msg;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.className = `toast ${type}`; }, dur);
+}
+function setStatus(txt) {
+  const b = $('statusBar');
+  if (txt) { b.classList.add('visible'); $('statusText').textContent = txt; }
+  else b.classList.remove('visible');
+}
+
+// ============================================================
+// MULTI-KEY SYSTEM
+// ============================================================
+function isValidKey(k) { return typeof k === 'string' && k.startsWith('sk-') && k.length >= 15; }
+
+async function quickPing(key) {
+  try {
+    const res = await fetch(API_BASE + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODEL_TEXT, messages: [{ role: 'user', content: 'ok' }], max_tokens: 1 })
+    });
+    return res.status !== 401 && res.status !== 403;
+  } catch (e) { return null; }
+}
+
+async function validateAndSaveKeys() {
+  const raw = $('keysInput').value.split('\n').map(l => l.trim()).filter(l => l.length > 0).filter(l => isValidKey(l));
+  if (raw.length === 0) return toast('Aucune clé valide (doit commencer par sk-)', 'error');
+  $('validateBtn').disabled = true;
+  $('validateBtn').textContent = '⚡ Validation…';
+  human(`⚡ Validation de ${raw.length} clés en parallèle…`);
+
+  const results = await Promise.allSettled(raw.map(k => quickPing(k)));
+  state.apiKeys = []; state.keyHealth = []; state.keyScores = [];
+
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value) {
+      state.apiKeys.push(raw[i]);
+      state.keyHealth.push({ dead: false, lastSuccess: Date.now(), last429: 0, consecutiveErrors: 0 });
+      state.keyScores.push(100);
+    } else if (r.status === 'fulfilled' && r.value === false) {
+      debug(`Clé ${i+1} rejetée (auth)`, 'err');
+    }
+  });
+
+  $('validateBtn').disabled = false;
+  $('validateBtn').textContent = '⚡ Valider les clés';
+  $('keyBadge').textContent = `${state.apiKeys.length} clé${state.apiKeys.length > 1 ? 's' : ''}`;
+  $('keyStatus').className = state.apiKeys.length > 0 ? 'status ok' : 'status err';
+  $('keyStatusText').textContent = state.apiKeys.length > 0 ? `${state.apiKeys.length} clé(s) opérationnelle(s)` : 'Aucune clé valide';
+  renderKeysPanel();
+  updateUI();
+  human(`✅ ${state.apiKeys.length} clés prêtes.`);
+}
+
+function renderKeysPanel() {
+  const panel = $('keysPanel');
+  panel.innerHTML = state.apiKeys.map((k, i) => {
+    const h = state.keyHealth[i];
+    const cls = h && h.consecutiveErrors >= 3 ? 'dead' : (h && h.last429 > 0 ? 'slow' : '');
+    return `<div class="key-chip ${cls}"><span class="dot"></span>key-${i+1} [${k.slice(0,8)}…]</div>`;
+  }).join('');
+}
+
+function getBestKey() {
+  if (state.apiKeys.length === 0) return null;
+  let bestIdx = 0, bestScore = -Infinity;
+  for (let i = 0; i < state.apiKeys.length; i++) {
+    const h = state.keyHealth[i];
+    if (h.dead) continue;
+    let score = state.keyScores[i] || 100;
+    if (h.consecutiveErrors > 0) score -= h.consecutiveErrors * 15;
+    if (h.last429 && Date.now() - h.last429 < 60000) score -= 40;
+    if (Date.now() - h.lastSuccess < 10000) score += 20;
+    if (score > bestScore) { bestScore = score; bestIdx = i; }
+  }
+  return { key: state.apiKeys[bestIdx], idx: bestIdx };
+}
+
+function markKeySuccess(idx) {
+  state.keyHealth[idx].consecutiveErrors = 0;
+  state.keyHealth[idx].lastSuccess = Date.now();
+  state.keyScores[idx] = Math.min(100, (state.keyScores[idx] || 50) + 5);
+}
+function markKeyFail(idx, is429) {
+  state.keyHealth[idx].consecutiveErrors++;
+  if (is429) state.keyHealth[idx].last429 = Date.now();
+  state.keyScores[idx] = Math.max(0, (state.keyScores[idx] || 50) - 10);
+  if (state.keyHealth[idx].consecutiveErrors >= 5) {
+    state.keyHealth[idx].dead = true;
+    debug(`Clé-${idx+1} marquée morte`, 'err');
+  }
+  renderKeysPanel();
+}
+
+// ============================================================
+// IMAGES UPLOAD
+// ============================================================
+function compressImg(dataUrl, maxSide) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const s = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * s); h = Math.round(h * s);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+      x.drawImage(img, 0, 0, w, h);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+async function handleImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return toast('Fichier invalide', 'error');
+  const dataUrl = await new Promise((res) => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.readAsDataURL(file);
+  });
+  const compressed = await compressImg(dataUrl, 1024);
+  state.images.push(compressed);
+  state.imageNames.push(file.name);
+  refreshImagesGrid();
+  human(`📷 Image ajoutée : ${file.name}`);
+}
+
+function refreshImagesGrid() {
+  const grid = $('imagesGrid');
+  grid.innerHTML = '';
+  state.images.forEach((img, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot filled';
+    slot.innerHTML = `<button class="rm" data-rm="${i}">✕</button><img src="${img}" alt="">`;
+    grid.appendChild(slot);
+  });
+  const addSlot = document.createElement('div');
+  addSlot.className = 'slot';
+  addSlot.innerHTML = `<input type="file" accept="image/*" multiple><div class="icon">＋</div><div class="txt">Ajouter</div>`;
+  addSlot.querySelector('input').onchange = (e) => {
+    Array.from(e.target.files).forEach(f => handleImageFile(f));
+    e.target.value = '';
+  };
+  grid.appendChild(addSlot);
+  grid.querySelectorAll('[data-rm]').forEach(b => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const i = parseInt(b.dataset.rm);
+      state.images.splice(i, 1);
+      state.imageNames.splice(i, 1);
+      refreshImagesGrid();
+    };
+  });
+  $('refBadge').textContent = `${state.images.length} image${state.images.length > 1 ? 's' : ''}`;
+  updateUI();
+}
+
+// ============================================================
+// CONCURRENCE
+// ============================================================
+async function acquireSlot() {
+  while (state.activeRequests >= MAX_CONCURRENT) await sleep(80);
+  state.activeRequests++;
+}
+function releaseSlot() { state.activeRequests = Math.max(0, state.activeRequests - 1); }
+
+// ============================================================
+// API VISION — analyse faciale
+// ============================================================
+async function apiVision(system, user, imageUrl) {
+  await acquireSlot();
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    if (state.stopRequested) { releaseSlot(); throw new Error('Stop'); }
+    const bk = getBestKey();
+    if (!bk) { releaseSlot(); throw new Error('Aucune clé active'); }
+    const key = bk.key;
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), VISION_TIMEOUT);
+    try {
+      const res = await fetch(API_BASE + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: MODEL_TEXT,
+          messages: [
+            { role: 'system', content: sanitize(system) },
+            { role: 'user', content: [{ type: 'text', text: sanitize(user) }, { type: 'image_url', image_url: { url: imageUrl } }] }
+          ],
+          temperature: 0.1,          // très bas = factuel
+          max_tokens: 250
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(tid);
+      if (res.status === 401 || res.status === 403) { markKeyFail(bk.idx, false); await sleep(400); continue; }
+      if (res.status === 429) { markKeyFail(bk.idx, true); await sleep(ADAPTIVE_DELAY * (attempt + 1)); continue; }
+      if (!res.ok) { markKeyFail(bk.idx, false); await sleep(1500 * (attempt + 1)); continue; }
+      markKeySuccess(bk.idx);
+      releaseSlot();
+      const d = await res.json();
+      const content = d.choices?.[0]?.message?.content;
+      if (!content) throw new Error('Réponse vide');
+      return content.trim();
+    } catch (e) {
+      clearTimeout(tid);
+      if (e.name === 'AbortError') { markKeyFail(bk.idx, false); await sleep(800 * (attempt + 1)); continue; }
+      if (attempt === MAX_ATTEMPTS - 1) { releaseSlot(); throw e; }
+      await sleep(800 * (attempt + 1));
+    }
+  }
+  releaseSlot();
+  throw new Error('Échec vision après ' + MAX_ATTEMPTS + ' tentatives');
+}
+
+// ============================================================
+// API IMAGE — txt→img UNIQUEMENT
+// ============================================================
+async function apiImageGenerate(prompt) {
+  await acquireSlot();
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    if (state.stopRequested) { releaseSlot(); throw new Error('Stop'); }
+    const bk = getBestKey();
+    if (!bk) { releaseSlot(); throw new Error('Aucune clé active'); }
+    const key = bk.key;
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), IMAGE_TIMEOUT);
+    try {
+      const res = await fetch(API_BASE + '/images/generations', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: MODEL_IMAGE,
+          prompt: sanitize(prompt),
+          size: IMAGE_SIZE,
+          n: 1,
+          extra_body: { response_format: 'url' }
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(tid);
+      if (res.status === 401 || res.status === 403) { markKeyFail(bk.idx, false); await sleep(400); continue; }
+      if (res.status === 429 || res.status === 503) { markKeyFail(bk.idx, true); await sleep(Math.min(20000, ADAPTIVE_DELAY * Math.pow(2, attempt))); continue; }
+      if (!res.ok) {
+        const t = await res.text();
+        markKeyFail(bk.idx, false);
+        if (attempt === MAX_ATTEMPTS - 1) { releaseSlot(); throw new Error(`HTTP ${res.status} ${t.slice(0, 100)}`); }
+        await sleep(2000 * (attempt + 1));
+        continue;
+      }
+      markKeySuccess(bk.idx);
+      const d = await res.json();
+      const item = d.data?.[0];
+      if (item?.url) { releaseSlot(); return item.url; }
+      if (item?.b64_json) { releaseSlot(); return `data:image/png;base64,${item.b64_json}`; }
+      markKeyFail(bk.idx, false);
+      await sleep(1500);
+    } catch (e) {
+      clearTimeout(tid);
+      if (e.name === 'AbortError') { markKeyFail(bk.idx, true); await sleep(3000 * (attempt + 1)); continue; }
+      if (attempt === MAX_ATTEMPTS - 1) { releaseSlot(); throw e; }
+      await sleep(2000 * (attempt + 1));
+    }
+  }
+  releaseSlot();
+  throw new Error('Échec génération après ' + MAX_ATTEMPTS + ' tentatives');
+}
+
+// ============================================================
+// CATÉGORIES
+// ============================================================
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+
+function initCategories() {
+  state.categories = DEFAULT_CATEGORIES.map(c => ({
+    ...deepCopy(c),
+    enabled: c.enabled === true,
+    count: c.count || 5,
+    isCustom: false
+  }));
+}
+
+function addCustomCategory() {
+  state.categories.push({
+    id: uid(),
+    name: 'Catégorie personnalisée',
+    icon: '✏️',
+    enabled: true,
+    count: 5,
+    template: '',
+    variations: deepCopy(GENERIC_VARIATIONS),
+    isCustom: true
+  });
+  renderCategories();
+  human('➕ Catégorie personnalisée ajoutée.');
+}
+
+function renderCategories() {
+  const root = $('categoriesList');
+  root.innerHTML = '';
+
+  state.categories.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'category' + (cat.enabled ? ' enabled' : '');
+    div.dataset.id = cat.id;
+
+    const textareaContent = cat.isCustom ? (cat.template || '') : cat.template;
+    const placeholder = cat.isCustom
+      ? 'Décrivez votre scène, par exemple : un enfant qui joue dans un parc au crépuscule'
+      : 'Template du prompt avec placeholders...';
+    const comboCount = getCombinationCount(cat.template, cat.variations);
+
+    div.innerHTML = `
+      <div class="cat-head">
+        <label class="cat-check">
+          <input type="checkbox" ${cat.enabled ? 'checked' : ''} data-toggle>
+          <span class="cat-icon">${cat.icon}</span>
+          <span class="cat-name">${esc(cat.name)}</span>
+        </label>
+        <div class="cat-count-wrap">
+          <input type="number" class="cat-count" value="${cat.count}" min="1" max="100" data-count>
+          <span>images</span>
+          ${cat.isCustom ? `<button class="cat-preview-btn" data-remove title="Supprimer">✕</button>` : ''}
+        </div>
+      </div>
+      <textarea class="cat-desc" placeholder="${placeholder}" data-template>${esc(textareaContent)}</textarea>
+      <div class="cat-meta">
+        <span class="combos">${comboCount.toLocaleString('fr-FR')} combinaisons</span>
+        <button class="cat-preview-btn" data-preview>👁 Prompt exemple</button>
+      </div>
+      <div class="cat-preview" data-previewbox></div>
+    `;
+
+    root.appendChild(div);
+
+    div.querySelector('[data-toggle]').onchange = (e) => {
+      cat.enabled = e.target.checked;
+      div.classList.toggle('enabled', cat.enabled);
+      updatePlannerSummary();
+      updateUI();
+    };
+
+    div.querySelector('[data-count]').oninput = (e) => {
+      const v = Math.max(1, Math.min(100, parseInt(e.target.value) || 1));
+      cat.count = v;
+      updatePlannerSummary();
+    };
+
+    div.querySelector('[data-template]').oninput = (e) => {
+      cat.template = e.target.value;
+      const cc = getCombinationCount(cat.template, cat.variations);
+      div.querySelector('.combos').textContent = `${cc.toLocaleString('fr-FR')} combinaisons`;
+    };
+
+    div.querySelector('[data-preview]').onclick = () => {
+      const box = div.querySelector('[data-previewbox]');
+      if (box.classList.contains('visible')) { box.classList.remove('visible'); return; }
+      const charDesc = $('charDescInput').value.trim() || 'the person described';
+      box.textContent = buildPromptForIndex(cat, 0, charDesc);
+      box.classList.add('visible');
+    };
+
+    const rmBtn = div.querySelector('[data-remove]');
+    if (rmBtn) {
+      rmBtn.onclick = () => {
+        if (!confirm('Supprimer cette catégorie ?')) return;
+        state.categories = state.categories.filter(c => c.id !== cat.id);
+        renderCategories();
+        human('🗑 Catégorie supprimée.');
+      };
+    }
+  });
+
+  updatePlannerSummary();
+}
+
+function updatePlannerSummary() {
+  const active = state.categories.filter(c => c.enabled && c.count > 0);
+  const total = active.reduce((s, c) => s + c.count, 0);
+  state.plannedTotal = total;
+  const el = $('plannerSummary');
+  el.innerHTML = active.length === 0
+    ? 'Aucune catégorie active.'
+    : `<strong>${active.length}</strong> catégorie(s) active(s) · <strong>${total}</strong> image(s) au total`;
+  $('plannerBadge').textContent = `${total} image${total > 1 ? 's' : ''}`;
+  updateUI();
+}
+
+// ============================================================
+// PROMPT BUILDING — SIMPLE, ANCRÉ SUR LE VISAGE
+// ============================================================
+function getCombinationCount(template, variations) {
+  if (!template || !variations) return 0;
+  const matches = [...template.matchAll(/{([A-Z_0-9]+)}/g)];
+  const slots = [...new Set(matches.map(m => m[1]))].filter(s => s !== 'CHARACTER' && variations[s]);
+  if (slots.length === 0) return 1;
+  let count = 1;
+  for (const slot of slots) count *= variations[slot].length;
+  return count;
+}
+
+function buildPromptForIndex(cat, index, characterDesc) {
+  let template, variations;
+
+  if (cat.isCustom) {
+    const desc = (cat.template || '').trim();
+    template = desc ? desc + ', {FRAMING}, {LIGHTING}, {MOOD}' : '{FRAMING}, {LIGHTING}, {MOOD}';
+    variations = GENERIC_VARIATIONS;
+  } else {
+    template = cat.template;
+    variations = cat.variations;
+  }
+
+  // Remplacement du placeholder {CHARACTER} = description faciale
+  let result = template.replace(/{CHARACTER}/g, characterDesc || 'the person');
+
+  // Variations
+  const matches = [...template.matchAll(/{([A-Z_0-9]+)}/g)];
+  const slots = [...new Set(matches.map(m => m[1]))].filter(s => s !== 'CHARACTER' && variations[s]);
+
+  const multipliers = {};
+  let mult = 1;
+  for (const slot of slots) {
+    multipliers[slot] = mult;
+    mult *= variations[slot].length;
+  }
+
+  for (const slot of slots) {
+    const v = variations[slot][Math.floor(index / multipliers[slot]) % variations[slot].length];
+    result = result.replace(new RegExp('{' + slot + '}', 'g'), v);
+  }
+
+  result = result.replace(/{[A-Z_0-9]+}/g, '');
+  result = result.replace(/,\s*,/g, ',').replace(/\s+/g, ' ').trim();
+
+  // STYLE GLOBAL EN PREMIER (comme le code original qui marchait bien)
+  const style = $('styleInput').value.trim() || MOEBIUS_STYLE;
+  return style + ' ' + result;
+}
+
+// ============================================================
+// EXTRACTION FACIALE — UN SEUL APPEL, PAS DE SYNTHÈSE
+// ============================================================
+async function extractCharacter() {
+  const charInput = $('charDescInput');
+
+  if (state.images.length === 0) {
+    toast('Aucune image à analyser', 'warn');
+    return;
+  }
+
+  $('analyzeBtn').disabled = true;
+  $('analyzeBtn').textContent = '🔍 Analyse faciale…';
+  human(`🔍 Analyse du visage (${state.images.length} image${state.images.length > 1 ? 's' : ''})…`);
+  setStatus('Analyse faciale…');
+  $('analyzeStatus').className = 'status';
+  $('analyzeStatusText').textContent = 'Analyse du visage…';
+
+  try {
+    // UN SEUL appel sur la PREMIÈRE image = plus rapide, plus net
+    // (le premier portrait est en général le mieux cadré)
+    const desc = await apiVision(VISION_SYS, VISION_USER, state.images[0]);
+
+    if (!desc || desc.length < 15) throw new Error('Description trop courte');
+
+    // Nettoyage minimal — on ne réécrit PAS la description
+    let clean = desc.replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
+    // Supprime d'éventuels préfixes type "The person is..." pour garder la description pure
+    clean = clean.replace(/^(The person is|The subject is|This is|Description:)\s*/i, '');
+
+    charInput.value = clean;
+    $('analyzeStatus').className = 'status ok';
+    $('analyzeStatusText').textContent = '✓ Visage analysé — vérifiez et modifiez si besoin';
+    human(`✅ Visage analysé (${clean.split(' ').length} mots).`);
+    toast('Analyse terminée', 'success');
+  } catch (e) {
+    debug('Erreur analyse : ' + e.message, 'err');
+    $('analyzeStatus').className = 'status err';
+    $('analyzeStatusText').textContent = 'Échec — écrivez la description à la main';
+    toast('Échec analyse : ' + e.message, 'error');
+  } finally {
+    $('analyzeBtn').disabled = false;
+    $('analyzeBtn').textContent = '🔍 Analyser le visage';
+    setStatus(null);
+    updateUI();
+  }
+}
+
+// ============================================================
+// GÉNÉRATION
+// ============================================================
+async function generateLibrary() {
+  if (state.isRunning) return;
+
+  const charDesc = $('charDescInput').value.trim();
+  if (!charDesc) {
+    toast('Description du visage requise', 'error');
+    return;
+  }
+
+  const active = state.categories.filter(c => c.enabled && c.count > 0);
+  if (active.length === 0) {
+    toast('Activez au moins une catégorie', 'error');
+    return;
+  }
+
+  state.isRunning = true;
+  state.stopRequested = false;
+  $('generateBtn').disabled = true;
+  $('stopBtn').classList.remove('hidden');
+  $('resultsCard').classList.remove('hidden');
+
+  const tasks = [];
+  state.results = {};
+
+  for (const cat of active) {
+    state.results[cat.id] = [];
+    for (let i = 0; i < cat.count; i++) {
+      const prompt = buildPromptForIndex(cat, i, charDesc);
+      const task = {
+        catId: cat.id, catName: cat.name, catIcon: cat.icon,
+        index: i, prompt, status: 'pending', url: null
+      };
+      state.results[cat.id].push(task);
+      tasks.push(task);
+    }
+  }
+
+  const total = tasks.length;
+  human(`🎬 Génération de ${total} images (${active.length} catégorie${active.length > 1 ? 's' : ''})…`);
+  debug(`${total} tâches · ${WORKER_COUNT} workers · ${MAX_CONCURRENT} concurrents`, 'api');
+
+  renderResults(active);
+  updateProgress(total);
+
+  let cursor = 0;
+  const workers = Array.from({ length: WORKER_COUNT }, () => (async function worker() {
+    while (cursor < tasks.length) {
+      if (state.stopRequested) return;
+      const task = tasks[cursor++];
+      updateResultCard(task, 'generating');
+      try {
+        const url = await apiImageGenerate(task.prompt);
+        task.url = url;
+        task.status = 'done';
+        updateResultCard(task, 'done');
+        debug(`✓ ${task.catName} #${task.index + 1}`, 'ok');
+      } catch (e) {
+        task.status = 'error';
+        task.error = e.message;
+        updateResultCard(task, 'error');
+        debug(`✗ ${task.catName} #${task.index + 1} : ${e.message}`, 'err');
+      }
+      updateProgress(total);
+    }
+  })());
+
+  await Promise.all(workers);
+
+  state.isRunning = false;
+  $('generateBtn').disabled = false;
+  $('stopBtn').classList.add('hidden');
+
+  const done = tasks.filter(t => t.status === 'done').length;
+  const failed = tasks.filter(t => t.status === 'error').length;
+  setStatus(null);
+  human(`🏁 ${done}/${total} réussies · ${failed} échouées.`);
+  toast(`Bibliothèque : ${done}/${total}`, done === total ? 'success' : 'warn', 4000);
+}
+
+function renderResults(activeCategories) {
+  const root = $('resultsRoot');
+  root.innerHTML = '';
+
+  activeCategories.forEach(cat => {
+    const section = document.createElement('div');
+    section.className = 'result-category';
+    section.innerHTML = `<h3><span>${cat.icon} ${esc(cat.name)}</span><span class="cat-stat" id="rstat-${cat.id}">0/${cat.count}</span></h3>`;
+    const grid = document.createElement('div');
+    grid.className = 'result-grid';
+    grid.id = 'rgrid-' + cat.id;
+    section.appendChild(grid);
+    root.appendChild(section);
+
+    for (let i = 0; i < cat.count; i++) {
+      const card = document.createElement('div');
+      card.className = 'result-card pending';
+      card.id = `rcard-${cat.id}-${i}`;
+      card.innerHTML = `
+        <div class="result-img"><div class="load"><div class="spin"></div><div>${cat.icon} #${i + 1}</div></div></div>
+        <div class="result-meta"><span>#${i + 1}</span><span>en attente</span></div>
+      `;
+      grid.appendChild(card);
+    }
+  });
+}
+
+function updateResultCard(task, status) {
+  const card = $(`rcard-${task.catId}-${task.index}`);
+  if (!card) return;
+  card.className = 'result-card ' + status;
+
+  if (status === 'generating') {
+    card.querySelector('.result-img').innerHTML = `<div class="load"><div class="spin"></div><div>${task.catIcon} #${task.index + 1}<br>génération…</div></div>`;
+    card.querySelector('.result-meta').innerHTML = `<span>#${task.index + 1}</span><span>…</span>`;
+  } else if (status === 'done') {
+    card.querySelector('.result-img').innerHTML = `<img src="${task.url}" loading="lazy" alt="">`;
+    card.querySelector('.result-meta').innerHTML = `<span>#${task.index + 1}</span><a href="${task.url}" target="_blank" rel="noopener" download>⬇</a>`;
+    const stat = $(`rstat-${task.catId}`);
+    if (stat) {
+      const done = state.results[task.catId].filter(t => t.status === 'done').length;
+      stat.textContent = `${done}/${state.results[task.catId].length}`;
+    }
+  } else if (status === 'error') {
+    card.querySelector('.result-img').innerHTML = `<div class="err">✕<small>${esc(task.error || '').slice(0, 60)}</small></div>`;
+    card.querySelector('.result-meta').innerHTML = `<span>#${task.index + 1}</span><span style="color:#f87171">échec</span>`;
+  }
+}
+
+function updateProgress(total) {
+  const all = Object.values(state.results).flat();
+  const done = all.filter(t => t.status === 'done').length;
+  const failed = all.filter(t => t.status === 'error').length;
+  const pct = total > 0 ? Math.round(((done + failed) / total) * 100) : 0;
+  const fill = $('progressFill');
+  fill.style.width = pct + '%';
+  if (pct === 100) fill.classList.add('done');
+  $('progressPct').textContent = pct + '%';
+  $('resultsBadge').textContent = `${done} / ${total}`;
+  if (done > 0 && done % 10 === 0) human(`📽️ ${done}/${total} images…`);
+}
+
+// ============================================================
+// UI
+// ============================================================
+function updateUI() {
+  const hasKeys = state.apiKeys.length > 0;
+  const hasChar = $('charDescInput').value.trim().length > 0;
+  const hasActiveCats = state.categories.some(c => c.enabled && c.count > 0);
+  $('analyzeBtn').disabled = !hasKeys || state.images.length === 0 || state.isRunning;
+  $('generateBtn').disabled = !hasKeys || !hasChar || !hasActiveCats || state.isRunning;
+}
+
+// ============================================================
+// BINDINGS
+// ============================================================
+function bind() {
+  $('validateBtn').onclick = validateAndSaveKeys;
+  $('clearKeysBtn').onclick = () => {
+    state.apiKeys = []; state.keyHealth = []; state.keyScores = [];
+    $('keysInput').value = '';
+    $('keyBadge').textContent = '0 clé';
+    $('keyStatus').className = 'status';
+    $('keyStatusText').textContent = 'Aucune clé enregistrée';
+    $('keysPanel').innerHTML = '';
+    updateUI();
+  };
+  $('addImageBtn').onclick = () => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*'; input.multiple = true;
+    input.onchange = (e) => { Array.from(e.target.files).forEach(f => handleImageFile(f)); };
+    input.click();
+  };
+  $('analyzeBtn').onclick = extractCharacter;
+  $('charDescInput').addEventListener('input', updateUI);
+  $('addCategoryBtn').onclick = addCustomCategory;
+  $('resetPlannerBtn').onclick = () => {
+    if (!confirm('Réinitialiser toutes les catégories ?')) return;
+    initCategories();
+    renderCategories();
+    human('↺ Plan réinitialisé.');
+  };
+  $('generateBtn').onclick = generateLibrary;
+  $('stopBtn').onclick = () => {
+    state.stopRequested = true;
+    human('⏹ Arrêt demandé…');
+    toast('Arrêt en cours…', 'warn');
+  };
+
+  const handle = $('panelHandle');
+  const content = $('panelContent');
+  let open = false;
+  handle.onclick = (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    open = !open;
+    content.classList.toggle('hidden', !open);
+    $('panelToggle').textContent = (open ? '▲' : '▼') + ' CONSOLE';
+  };
+  $('copyConsoleBtn').onclick = () => {
+    const text = state.debugLog.map(e => `[${e.t}] ${e.m}`).join('\n');
+    navigator.clipboard.writeText(text).then(() => toast('Console copiée'));
+  };
+  $('clearConsoleBtn').onclick = () => {
+    state.debugLog = []; state.humanLog = [];
+    renderDebug(); renderHuman();
+  };
+
+  initCategories();
+  renderCategories();
+  refreshImagesGrid();
+  updateUI();
+  human('✦ Prêt. Chargez votre portrait et cliquez sur « Analyser le visage ».');
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+else bind();
+</script>
+</body>
+</html>

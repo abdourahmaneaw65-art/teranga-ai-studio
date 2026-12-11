@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Laurent - Vidéo Interactive</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #000; color: #fff; overflow: hidden;
+            width: 100dvw; height: 100dvh; 
+        }
+
+        /* --- PAGE D'ACCUEIL --- */
+        #home-screen {
+            position: fixed; top: 0; left: 0; width: 100dvw; height: 100dvh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: #111; z-index: 100; transition: opacity 0.3s ease;
+        }
+        #home-screen.hidden { opacity: 0; pointer-events: none; }
+        #home-screen h1 { font-size: 3rem; font-weight: 300; letter-spacing: 0.2em; margin-bottom: 3rem; text-transform: uppercase; }
+        #enter-btn {
+            padding: 1rem 3rem; font-size: 1.2rem; font-weight: 500; letter-spacing: 0.1em;
+            color: #fff; background-color: transparent; border: 1px solid #fff;
+            border-radius: 50px; cursor: pointer; transition: all 0.2s ease; text-transform: uppercase;
+        }
+        #enter-btn:active { transform: scale(0.95); background-color: rgba(255, 255, 255, 0.1); }
+
+        /* --- PAGE VIDÉO --- */
+        #video-screen {
+            position: fixed; top: 0; left: 0; width: 100dvw; height: 100dvh;
+            display: none; background: #000; overflow: hidden;
+        }
+        #video-screen.active { display: block; }
+
+        /* CONTENEUR VIDÉO */
+        #player-wrapper {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 100dvh; height: 100dvw;
+            transform: translate(-50%, -50%) rotate(90deg); 
+            background: #000; z-index: 1;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; 
+        }
+
+        #player { 
+            width: 100%; height: 100%; 
+            pointer-events: none;
+            transform: scale(1.15); 
+        }
+
+        /* --- CADRE NOIR DE ROGNAGE --- */
+        #crop-mask {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-top: 15vh solid #000;
+            border-bottom: 15vh solid #000;
+            border-left: 18vw solid #000;  
+            border-right: 18vw solid #000; 
+            z-index: 5;
+            pointer-events: none; box-sizing: border-box;
+            opacity: 1;
+            transition: none;
+        }
+
+        #crop-mask.ui-hidden {
+            opacity: 0;
+            transition: opacity 0.5s ease; 
+        }
+
+        /* --- CALQUE D'INTERFACE --- */
+        #ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            pointer-events: auto; 
+        }
+
+        /* LE PANNEAU CENTRAL */
+        #center-panel {
+            background-color: #000;
+            padding: 25px 35px;
+            border-radius: 15px;
+            display: flex; flex-direction: column; align-items: center;
+            pointer-events: auto; 
+            box-shadow: 0 0 40px 30px #000;
+            transition: none; 
+        }
+
+        #center-panel.ui-hidden {
+            background-color: transparent; 
+            box-shadow: none; 
+            transition: background-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        #center-panel h2 {
+            font-size: 2rem; font-weight: 300; letter-spacing: 0.2em;
+            text-transform: uppercase; margin-bottom: 20px;
+            transition: none;
+        }
+        
+        #center-panel.ui-hidden h2 {
+            opacity: 0; 
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        #controls { display: flex; flex-direction: row; gap: 20px; }
+
+        .nav-btn {
+            width: 80px; height: 80px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6); background-color: rgba(0, 0, 0, 0.6);
+            color: #fff; font-size: 1.1rem; font-weight: bold;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+        .nav-btn:active { transform: scale(0.9); background-color: rgba(255, 255, 255, 0.3); }
+
+        #time-indicator {
+            position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8); color: #fff; padding: 5px 15px;
+            border-radius: 20px; font-size: 0.9rem; z-index: 20; pointer-events: none;
+            font-variant-numeric: tabular-nums; border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+    <div id="home-screen">
+        <h1>Laurent</h1>
+        <button id="enter-btn">Entrer</button>
+    </div>
+
+    <div id="video-screen">
+        <div id="player-wrapper">
+            <div id="player"></div>
+        </div>
+
+        <div id="crop-mask"></div>
+
+        <div id="ui-layer">
+            <div id="center-panel">
+                <h2>Laurent</h2>
+                <div id="controls">
+                    <button class="nav-btn" id="backward">-2 min</button>
+                    <button class="nav-btn" id="forward">+2 min</button>
+                </div>
+            </div>
+            <div id="time-indicator">00:00</div>
+        </div>
+    </div>
+
+    <script>
+        var player;
+        var videoId = '6ouG6L-2L3Q'; 
+        var timeUpdateInterval;
+        var preloadInterval;
+        var isSilentSeeking = false; 
+        var uiTimeout; 
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%', width: '100%', videoId: videoId,
+                playerVars: {
+                    'playsinline': 1, 'controls': 0, 'rel': 0, 
+                    'modestbranding': 1, 'autoplay': 0, 'mute': 0, 
+                    'origin': window.location.origin
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            var iframe = document.querySelector('#player iframe');
+            if (iframe) {
+                iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            }
+            
+            try {
+                player.setPlaybackQualityRange('medium'); 
+            } catch(e) {
+                console.log("setPlaybackQualityRange non supporté.");
+            }
+        }
+
+        function forceMaskOn() {
+            var panel = document.getElementById('center-panel');
+            var mask = document.getElementById('crop-mask');
+            
+            panel.classList.remove('ui-hidden');
+            mask.classList.remove('ui-hidden');
+            
+            clearTimeout(uiTimeout); 
+        }
+
+        function onPlayerStateChange(event) {
+            var panel = document.getElementById('center-panel');
+            var mask = document.getElementById('crop-mask');
+
+            // 1 = En lecture
+            if (event.data == YT.PlayerState.PLAYING) {
+                if (timeUpdateInterval) clearInterval(timeUpdateInterval);
+                timeUpdateInterval = setInterval(updateTimeIndicator, 500);
+                startPreloading();
+
+                if (!isSilentSeeking) {
+                    clearTimeout(uiTimeout);
+                    uiTimeout = setTimeout(function() {
+                        panel.classList.add('ui-hidden');
+                        mask.classList.add('ui-hidden'); 
+                    }, 4500); // <--- DÉLAI AUGMENTÉ À 4.5 SECONDES ICI
+                }
+            } 
+            // 2 = En pause OU 3 = En chargement (Buffering)
+            else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.BUFFERING) {
+                if (timeUpdateInterval) clearInterval(timeUpdateInterval);
+                stopPreloading();
+
+                forceMaskOn(); 
+            }
+            // 0 = Fin de la vidéo
+            else if (event.data == YT.PlayerState.ENDED) {
+                var t = player.getCurrentTime();
+                var currentChapterStart = Math.floor(t / 120) * 120;
+                forceMaskOn(); 
+                player.seekTo(currentChapterStart, true);
+                player.playVideo();
+            }
+        }
+
+        function updateTimeIndicator() {
+            if (player && player.getCurrentTime) {
+                var t = player.getCurrentTime();
+                
+                var m = Math.floor(t / 60), s = Math.floor(t % 60);
+                document.getElementById('time-indicator').textContent = 
+                    (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+
+                if (!isSilentSeeking) {
+                    var currentChapterStart = Math.floor(t / 120) * 120;
+                    var currentChapterEnd = currentChapterStart + 120;
+
+                    if (t >= currentChapterEnd - 0.5) {
+                        forceMaskOn(); 
+                        player.seekTo(currentChapterStart, true);
+                    }
+                }
+            }
+        }
+
+        function startPreloading() {
+            stopPreloading();
+            preloadInterval = setInterval(function() {
+                if (player && player.getPlayerState() === YT.PlayerState.PLAYING && !isSilentSeeking) {
+                    var currentTime = player.getCurrentTime();
+                    var futureTime = currentTime + 120; 
+                    
+                    isSilentSeeking = true; 
+                    player.seekTo(futureTime, true);
+                    
+                    setTimeout(function() {
+                        if (player && player.getCurrentTime) {
+                            player.seekTo(currentTime, true);
+                        }
+                        setTimeout(function() { isSilentSeeking = false; }, 1000);
+                    }, 100);
+                }
+            }, 45000);
+        }
+
+        function stopPreloading() {
+            if (preloadInterval) { clearInterval(preloadInterval); preloadInterval = null; }
+        }
+
+        document.getElementById('enter-btn').addEventListener('click', function() {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('video-screen').classList.add('active');
+            if (player && player.playVideo) {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            }
+        });
+
+        function forwardTwoMinutes() {
+            if (player && player.getCurrentTime) {
+                forceMaskOn(); 
+                var t = player.getCurrentTime();
+                var currentChapterEnd = (Math.floor(t / 120) * 120) + 120;
+                player.seekTo(currentChapterEnd, true);
+                player.playVideo(); 
+            }
+        }
+
+        function backwardTwoMinutes() {
+            if (player && player.getCurrentTime) {
+                forceMaskOn(); 
+                var t = player.getCurrentTime();
+                var currentChapterStart = Math.floor(t / 120) * 120;
+                var prevChapterStart = Math.max(0, currentChapterStart - 120);
+                player.seekTo(prevChapterStart, true);
+                player.playVideo(); 
+            }
+        }
+
+        document.getElementById('forward').addEventListener('click', forwardTwoMinutes);
+        document.getElementById('backward').addEventListener('click', backwardTwoMinutes);
+
+        window.addEventListener('beforeunload', function() {
+            if (timeUpdateInterval) clearInterval(timeUpdateInterval);
+            stopPreloading();
+            clearTimeout(uiTimeout);
+        });
+    </script>
+</body>
+</html>

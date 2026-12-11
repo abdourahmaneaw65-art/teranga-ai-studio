@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VISUAL.JOURNAL — JT diaporama · 50 images</title>
+<!-- GSAP (cdnjs — gratuit, sans inscription) : animations et transitions du diaporama.
+     Le code retombe sur des tweens natifs si le CDN est bloqué. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#ffffff;--bg2:#f7f7f7;--ink:#0a0a0a;--dim:#555;--faint:#999;
+--line:#e2e2e2;--line2:#0a0a0a;
+--acc:#ff2200;--acc2:#0088ff;--acc3:#8b00ff;
+--ok:#00a050;--err:#dd2222;--warn:#cc8800;
+--fs:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+--fm:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--fs);font-size:14px;line-height:1.5;min-height:100vh;padding:1.2rem 1rem 30rem;max-width:1120px;margin:0 auto;
+background-image:linear-gradient(rgba(0,0,0,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.028) 1px,transparent 1px);
+background-size:32px 32px;background-position:-1px -1px}
+.topbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line2);padding:.5rem 0;font-family:var(--fm);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:1.2rem}
+.topbar .tb-dot{width:6px;height:6px;background:var(--acc);display:inline-block;margin-right:.4rem;vertical-align:middle}
+.topbar .tb-id{color:var(--ink);font-weight:600}
+header{padding:1.6rem 0 1.8rem;margin-bottom:1.6rem;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:auto 1fr;gap:1.6rem;align-items:end}
+header .brand-mark{font-family:var(--fm);font-size:.62rem;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;line-height:1.5}
+header .brand-mark b{color:var(--acc);font-weight:700}
+h1{font-size:2rem;font-weight:200;letter-spacing:-.02em;line-height:1.05;margin-bottom:.35rem}
+h1 .slash{color:var(--acc);font-family:var(--fm);font-size:1.5rem;vertical-align:middle;margin:0 .1em}
+.subtitle{font-size:.78rem;color:var(--dim);font-family:var(--fm);letter-spacing:.05em;text-transform:uppercase}
+.toast{position:fixed;top:1.2rem;left:50%;transform:translateX(-50%) translateY(-140px);background:var(--ink);color:#fff;padding:.75rem 1.3rem;font-size:.78rem;font-family:var(--fm);z-index:1000;opacity:0;transition:transform .3s,opacity .3s;max-width:90vw;border-left:3px solid var(--acc)}
+.toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left-color:var(--ok)}
+.toast.error{border-left-color:var(--err)}
+.toast.warn{border-left-color:var(--warn)}
+.banner{background:var(--bg2);border-left:3px solid var(--ink);padding:.9rem 1.1rem;font-size:.78rem;color:var(--dim);margin-bottom:1.4rem;line-height:1.6;font-family:var(--fm)}
+.banner strong{color:var(--ink)}
+.banner .hl{color:var(--acc);font-weight:600}
+.banner .hl2{color:var(--acc3);font-weight:600}
+.panel{background:#fff;border:1px solid var(--line);padding:1.2rem 1.3rem;margin-bottom:1rem;position:relative}
+.panel::before{content:attr(data-code);position:absolute;top:.5rem;right:.7rem;font-family:var(--fm);font-size:.58rem;color:var(--faint);letter-spacing:.15em}
+.panel.ok{border-left:3px solid var(--ok)}
+.panel.ref-ok{border-left:3px solid var(--acc2)}
+.panel-label{display:block;font-family:var(--fm);font-size:.66rem;color:var(--dim);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.16em;font-weight:600}
+.panel-label b{color:var(--acc);font-weight:700;margin-right:.4rem}
+input[type=text],input[type=password],textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--line2);background:#fff;color:var(--ink);font-family:var(--fm);font-size:.78rem;margin-bottom:.6rem;outline:none}
+input[type=text]{font-family:var(--fs);font-size:.92rem}
+textarea{resize:vertical;min-height:76px;line-height:1.5}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.btn{width:100%;padding:.8rem 1.1rem;border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;margin-bottom:.6rem;transition:all .15s;font-family:var(--fm)}
+.btn:hover:not(:disabled){background:var(--ink);color:#fff}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-primary{border-color:var(--acc);background:var(--acc);color:#fff;font-size:.92rem;padding:1.2rem;letter-spacing:.2em}
+.btn-primary:hover:not(:disabled){background:#cc1b00}
+.btn-stop{border-color:var(--err);color:var(--err);background:#fff;display:none}
+.btn-stop.visible{display:block}
+.btn-stop:hover{background:var(--err);color:#fff}
+.btn-small{font-size:.66rem;padding:.5rem .8rem;letter-spacing:.12em;margin-bottom:0;width:auto}
+.btn-gold{border-color:#d4a017;background:#fffbe6;color:#8a6d00}
+.status{font-size:.72rem;padding:.55rem .8rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem;background:var(--bg2);color:var(--dim);border:1px solid var(--line);font-family:var(--fm)}
+.status.ok{background:#f0faf4;color:var(--ok);border-color:#bfe5cf}
+.dot{width:6px;height:6px;background:var(--faint);flex-shrink:0}
+.status.ok .dot{background:var(--ok)}
+.hint{font-size:.68rem;color:var(--faint);margin-top:.4rem;font-family:var(--fm);letter-spacing:.02em;line-height:1.6}
+.hint a{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--acc)}
+.keys-list{margin-top:.7rem}
+.key-row{padding:.4rem .7rem;background:var(--bg2);border:1px solid var(--line);margin-bottom:.3rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.7rem}
+.key-row .key-state{font-size:.58rem;padding:.12rem .45rem;background:#eafaf1;color:var(--ok);border:1px solid #bce5cf;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.key-row .key-state.cool{background:#fff8e8;color:var(--warn);border-color:#ebd59a}
+.key-row .key-state.dead{background:#fff0f0;color:var(--err);border-color:#f0b8b8}
+.key-row .key-state.busy{background:#eef4ff;color:var(--acc2);border-color:#b8d0f0}
+.section{background:#fff;border:1px solid var(--line);margin-bottom:1rem;overflow:hidden}
+.section.hidden{display:none!important}
+.section-header{padding:.9rem 1.1rem;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center}
+.section-header:hover{background:var(--bg2)}
+.section-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.18em;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-family:var(--fm)}
+.section-title .st-num{color:var(--acc);font-weight:700}
+.badge{display:inline-block;padding:.12rem .5rem;background:transparent;color:var(--dim);border:1px solid var(--line);font-size:.6rem;letter-spacing:.12em;font-weight:600;font-family:var(--fm)}
+.chevron{font-size:.7rem;color:var(--faint);transition:transform .25s;font-family:var(--fm)}
+.section.open .chevron{transform:rotate(90deg);color:var(--acc)}
+.section-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.section.open .section-body{max-height:60000px}
+.section-content{padding:0 1.1rem 1.1rem}
+.journal-view{background:var(--bg2);border:1px solid var(--line);padding:1rem;margin-top:.4rem;font-size:.82rem;line-height:1.6;max-height:420px;overflow-y:auto}
+.news-row{padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.8rem}
+.news-row:last-child{border-bottom:none}
+.news-row .news-idx{display:inline-block;min-width:30px;color:var(--acc);font-family:var(--fm);font-size:.7rem;font-weight:700}
+.news-row .news-src{font-size:.65rem;color:var(--faint);margin-top:.15rem;margin-left:30px;font-family:var(--fm);text-transform:uppercase}
+.news-row .news-desc{font-size:.76rem;color:var(--dim);margin-top:.2rem;margin-left:30px}
+.plan-view{background:var(--bg2);border:1px solid var(--line);padding:1rem;margin-top:.4rem;max-height:420px;overflow-y:auto;font-size:.78rem;line-height:1.6}
+.plan-item{padding:.5rem 0;border-bottom:1px solid var(--line);display:flex;gap:.6rem;align-items:baseline}
+.plan-item:last-child{border-bottom:none}
+.plan-cat{flex-shrink:0;font-family:var(--fm);font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.1rem .45rem;border-radius:2px;min-width:96px;text-align:center}
+.pc-title{background:var(--ink);color:#fff}
+.pc-info{background:#ffe9e4;color:var(--acc)}
+.pc-chorus{background:#f3e8ff;color:var(--acc3)}
+.pc-char{background:#fff4d6;color:#8a6d00}
+.pc-decor{background:#e8f2ff;color:var(--acc2)}
+.pc-extra{background:#eafaf1;color:var(--ok)}
+.plan-item .pi-text{color:var(--ink)}
+.plan-item .pi-kind{color:var(--faint);font-family:var(--fm);font-size:.64rem;margin-left:.4rem}
+/* GALERIE */
+.images-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;margin-top:.6rem}
+.img-card{position:relative;border:1px solid var(--line);background:var(--bg2);overflow:hidden;aspect-ratio:9/16;cursor:pointer}
+.img-card.generating{border-color:var(--acc)}
+.img-card.done{border-color:#ccc}
+.img-card.error{border-color:var(--err)}
+.img-card .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;color:var(--faint);font-size:.62rem;font-family:var(--fm);text-align:center;padding:.4rem}
+.img-card .ph .spin{width:18px;height:18px;border:2px solid #ddd;border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.img-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.img-card .tag{position:absolute;top:.3rem;left:.3rem;font-size:.54rem;padding:.1rem .4rem;background:var(--ink);color:#fff;letter-spacing:.06em;font-family:var(--fm);text-transform:uppercase;z-index:2}
+.img-card .n{position:absolute;bottom:.3rem;right:.3rem;font-size:.54rem;padding:.1rem .35rem;background:rgba(0,0,0,.65);color:#fff;font-family:var(--fm);z-index:2}
+.img-card .retry{position:absolute;inset:0;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:var(--err);font-size:.66rem;font-family:var(--fm);z-index:3}
+/* DIAPOSITIVE PLAYER */
+.slideshow-overlay{position:fixed;inset:0;background:#000;z-index:2000;display:none;flex-direction:column}
+.slideshow-overlay.visible{display:flex}
+.slideshow-stage{position:relative;flex:1;overflow:hidden;background:#000}
+.slide{position:absolute;inset:0;opacity:0;display:flex;align-items:center;justify-content:center}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;display:block;will-change:transform}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.14;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.6'/></svg>")}
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.slide-caption{position:absolute;bottom:2.4rem;left:0;right:0;text-align:center;z-index:7;pointer-events:none}
+.slide-caption .cap-box{display:inline-block;background:rgba(0,0,0,.55);color:#fff;font-family:var(--fm);font-size:.8rem;padding:.5rem 1.2rem;letter-spacing:.06em;max-width:80vw;backdrop-filter:blur(4px)}
+.slide-caption .cap-author{display:block;font-size:.6rem;color:#d0a0ff;letter-spacing:.15em;text-transform:uppercase;margin-top:.25rem}
+.slideshow-progress{height:3px;background:#222;z-index:8}
+.slideshow-progress .fill{height:100%;width:0;background:var(--acc)}
+.slideshow-bar{background:#0a0a0a;padding:.6rem 1rem;display:flex;gap:.5rem;align-items:center;font-family:var(--fm);color:#888;font-size:.68rem}
+.slideshow-bar .btn{width:auto;padding:.45rem .8rem;font-size:.62rem;margin:0}
+.slideshow-bar .counter{margin-left:auto;letter-spacing:.1em}
+.bottom-dock{position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;flex-direction:column;pointer-events:none}
+.bottom-dock>*{pointer-events:auto}
+.status-bar{background:var(--ink);color:#fff;display:flex;align-items:center;gap:.7rem;font-family:var(--fm);font-size:.72rem;padding:0 1rem;max-height:0;overflow:hidden;transition:max-height .25s,padding .25s;border-top:2px solid var(--acc)}
+.status-bar.visible{max-height:60px;padding:.6rem 1rem}
+.spinner{width:11px;height:11px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+.debug-panel{background:#fff;border-top:1px solid var(--line2);display:flex;flex-direction:column;font-family:var(--fm);height:200px;box-shadow:0 -4px 20px rgba(0,0,0,.05)}
+.debug-panel.collapsed{height:38px}
+.debug-header{display:flex;justify-content:space-between;align-items:center;padding:.35rem .7rem;background:var(--bg2);border-bottom:1px solid var(--line);flex-shrink:0;user-select:none}
+.debug-tabs{display:flex;gap:.25rem}
+.debug-tab{background:#fff;border:1px solid var(--line);color:var(--dim);font-size:.62rem;padding:.3rem .65rem;cursor:pointer;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.debug-tab.active{color:#fff;background:var(--ink);border-color:var(--ink)}
+.debug-actions{display:flex;gap:.25rem}
+.debug-actions button{background:#fff;border:1px solid var(--line);color:var(--dim);font-size:.58rem;padding:.28rem .55rem;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.debug-actions button:hover{background:var(--ink);color:#fff}
+.debug-body{flex:1;overflow-y:auto;padding:.5rem .8rem .8rem;font-size:.7rem;line-height:1.5;color:var(--dim)}
+.debug-body.hidden{display:none}
+.journal-body .j-entry{display:flex;gap:.6rem;padding:.2rem 0;align-items:flex-start;border-bottom:1px solid var(--line)}
+.journal-body .j-time{font-size:.66rem;color:var(--faint);flex-shrink:0;min-width:62px;padding-top:.1rem}
+.journal-body .j-icon{flex-shrink:0;width:14px;text-align:center}
+.journal-body .j-msg{color:var(--ink);flex:1;word-break:break-word;font-size:.78rem}
+.journal-body .j-entry.success .j-msg{color:var(--ok)}
+.journal-body .j-entry.warn .j-msg{color:var(--warn)}
+.journal-body .j-entry.error .j-msg{color:var(--err)}
+.debug-entry{margin-bottom:.25rem;padding:.2rem .4rem;border-left:2px solid transparent;word-break:break-word}
+.debug-entry.api{border-left-color:var(--acc)}
+.debug-entry.response{border-left-color:var(--acc2)}
+.debug-entry.warn{border-left-color:var(--warn);background:#fffbf0}
+.debug-entry.error{border-left-color:var(--err);background:#fff5f5}
+.debug-entry.success{border-left-color:var(--ok);background:#f5fdf8}
+.ref-drop{border:1px dashed var(--line2);padding:1.1rem;text-align:center;cursor:pointer;transition:all .15s;font-size:.78rem;color:var(--dim);background:var(--bg2);display:block;font-family:var(--fm)}
+.ref-drop:hover{border-color:var(--acc);color:var(--acc);background:#fff}
+.ref-drop input{display:none}
+.ref-image-preview{max-width:100%;max-height:240px;border:1px solid var(--line2);display:block;margin:.6rem auto}
+.style-analysis{background:var(--bg2);border:1px solid var(--line);padding:.9rem;margin-top:.5rem;font-size:.72rem;line-height:1.6;font-family:var(--fm);color:var(--dim);max-height:320px;overflow-y:auto;display:none;white-space:pre-wrap}
+.style-analysis.visible{display:block}
+.style-analysis .sa-key{color:var(--acc);font-weight:700}
+.palette-swatches{display:flex;gap:.3rem;flex-wrap:wrap;margin:.5rem 0}
+.palette-swatch{width:24px;height:24px;border:1px solid var(--line2)}
+.hidden{display:none!important}
+@media(max-width:640px){
+h1{font-size:1.5rem}
+header{grid-template-columns:1fr;gap:.8rem}
+.images-grid{grid-template-columns:1fr 1fr}
+body{padding-bottom:30rem}
+.debug-panel{height:180px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<span><span class="tb-dot" style="background:var(--acc)"></span><span class="tb-id">VISUAL.JOURNAL</span> / JT DIAPORAMA · 50 IMAGES</span>
+<span>V9.1 · IMAGE-2.1-FLASH</span>
+</div>
+
+<header>
+<div class="brand-mark">FILE / <b>VJ-009</b><br>MODE / SLIDESHOW<br>OUT / 9:16 · 50 IMG</div>
+<div>
+<h1>Visual<span class="slash">/</span>Journal</h1>
+<p class="subtitle">Actualité racontée en diaporama cinématique — images fixes animées</p>
+</div>
+</header>
+
+<div class="banner">
+<strong>Principe.</strong> Plus de vidéo : le journal devient un <span class="hl">diaporama de 50 images</span> générées dans le style de votre photo de référence — <span class="hl">personnages récurrents</span> (le présentateur réutilise directement votre photo comme référence d'image), <span class="hl2">nouveaux personnages, décors, costumes, affiches</span>, tous dérivés de l'analyse de style et de l'actualité. Les textes sont <span class="hl">écrits dans les images</span> : pancartes, enseignes, cartons d'intertitres. Les images s'affichent au fur et à mesure, et le <strong>diaporama</strong> (Ken Burns, fondus croisés, grain de film, captions TTS optionnel) rend l'ensemble vivant — capturez-le en vidéo.
+</div>
+
+<div class="panel" id="ref-panel" data-code="REF.01">
+<label class="panel-label"><b>01</b> Image de référence — personnage + style</label>
+<label class="ref-drop" for="ref-image-input">
+<span id="ref-drop-text">▸ Charger votre photo (personnage principal / style)</span>
+<input type="file" id="ref-image-input" accept="image/*">
+</label>
+<img class="ref-image-preview hidden" id="ref-image-preview" alt="">
+<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem">
+<button type="button" class="btn btn-small" id="ref-analyze-btn" disabled>Analyser l'image</button>
+<button type="button" class="btn btn-small" id="ref-clear-btn">Retirer</button>
+</div>
+<div class="status" id="ref-status-line"><span class="dot"></span><span id="ref-status-text">Aucune image — style neutre, pas de personnage récurrent.</span></div>
+<div class="style-analysis" id="ref-style-analysis"></div>
+<div class="hint">Votre photo est passée en <b>image de référence</b> aux scènes « présentateur » (même visage, même style), et son analyse de style guide toutes les autres images : nouveaux personnages, décors, costumes, affiches.</div>
+</div>
+
+<div class="panel" id="api-panel" data-code="API.02">
+<label class="panel-label"><b>02</b> Clés API Agnes — une par ligne (travaillent en parallèle)</label>
+<textarea id="api-keys-input" placeholder="Collez vos clés ici, une par ligne" rows="4" spellcheck="false" autocomplete="off"></textarea>
+<button type="button" class="btn" id="api-save-btn">Enregistrer les clés</button>
+<div class="status" id="api-status-line"><span class="dot"></span><span id="api-status-text">Aucune clé API enregistrée</span></div>
+<div class="keys-list" id="api-keys-status"></div>
+<div class="hint">Clés sur <a href="https://platform.agnes-ai.com" target="_blank">platform.agnes-ai.com</a>. Chaque clé = 1 worker image en parallèle. Modèle : <strong>agnes-image-2.1-flash</strong> (9:16 · 1K).</div>
+</div>
+
+<div class="panel" data-code="RUN.03">
+<label class="panel-label" for="topic-input"><b>03</b> Sujet du journal</label>
+<input type="text" id="topic-input" placeholder="ex : La France insoumise, climat, Macron…" autocomplete="off">
+<div style="display:flex;gap:.6rem;flex-wrap:wrap">
+<button type="button" class="btn btn-primary" id="launch-btn" style="flex:2;min-width:200px">▸ Lancer le journal (50 images)</button>
+<button type="button" class="btn btn-stop" id="stop-btn" style="flex:1;min-width:140px">■ Arrêter</button>
+</div>
+</div>
+
+<div class="section hidden" id="section-news">
+<div class="section-header"><span class="section-title"><span class="st-num">01</span> Articles <span class="badge" id="news-badge">—</span></span><span class="chevron">▸</span></div>
+<div class="section-body"><div class="section-content"><div class="journal-view" id="news-view">…</div></div></div>
+</div>
+
+<div class="section hidden" id="section-plan">
+<div class="section-header"><span class="section-title"><span class="st-num">02</span> Plan des 50 images <span class="badge" id="plan-badge">—</span></span><span class="chevron">▸</span></div>
+<div class="section-body"><div class="section-content"><div class="plan-view" id="plan-view">…</div></div></div>
+</div>
+
+<div class="section hidden" id="section-images">
+<div class="section-header"><span class="section-title"><span class="st-num">03</span> Galerie <span class="badge" id="images-badge">0/50</span></span><span class="chevron">▸</span></div>
+<div class="section-body"><div class="section-content">
+<button type="button" class="btn btn-gold" id="slideshow-btn" disabled>▶ Diaporama</button>
+<div class="hint" style="margin-bottom:.6rem">Le bouton s'active dès la première image prête. Lancez-le même pendant la génération.</div>
+<div class="images-grid" id="images-grid"></div>
+</div></div>
+</div>
+
+<div class="toast" id="toast">…</div>
+
+<div class="bottom-dock">
+<div class="status-bar" id="status-bar"><div class="spinner"></div><span id="status-text">Préparation…</span></div>
+<div class="debug-panel" id="debug-panel">
+<div class="debug-header">
+<div class="debug-tabs">
+<button class="debug-tab active" data-tab="journal" id="tab-journal">Journal</button>
+<button class="debug-tab" data-tab="tech" id="tab-tech">Technique</button>
+</div>
+<div class="debug-actions">
+<button id="debug-copy-btn">Copier</button>
+<button id="debug-clear-btn">Effacer</button>
+<button id="debug-collapse-btn">−</button>
+</div>
+</div>
+<div class="debug-body journal-body" id="journal-body"></div>
+<div class="debug-body hidden" id="tech-body"></div>
+</div>
+</div>
+
+<div class="slideshow-overlay" id="slideshow-overlay">
+<div class="slideshow-stage" id="slideshow-stage">
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="slide-caption" id="slide-caption" style="opacity:0"><div class="cap-box" id="cap-box"></div></div>
+</div>
+<div class="slideshow-progress"><div class="fill" id="slideshow-fill"></div></div>
+<div class="slideshow-bar">
+<button class="btn" id="ss-pause">⏸ Pause</button>
+<button class="btn" id="ss-skip">⏭ Suivante</button>
+<button class="btn" id="ss-exit">✕ Quitter (Échap)</button>
+<span class="counter" id="ss-counter">—</span>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════════════════════
+const API_BASE='https://apihub.agnes-ai.com/v1';
+const MODEL_TEXT='agnes-2.5-flash';
+const MODEL_IMAGE='agnes-image-2.1-flash';
+const IMG_RATIO='9:16';
+const IMG_SIZE='1K';
+const NEWSFAPI_BASE='https://freenewsapi.ai/v1/search';
+
+const PLAN={title:1,info:12,chorus:12,chars:10,decors:10,extras:5}; // total 50
+const TOTAL_IMAGES=Object.values(PLAN).reduce((a,b)=>a+b,0);
+
+const API_KEYS_STORAGE='visual_journal_keys_v9';
+const TOPIC_STORAGE='visual_journal_topic_v9';
+const REF_STORAGE='visual_journal_ref_v9';
+const DEFAULT_TOPIC='La France insoumise';
+const DEBUG_MAX=800;
+const SLIDE_MS=6000;         // durée d'une diapositive
+const KENBURNS=1.10;          // zoom max
+
+// ── STOCKAGE ROBUSTE (localStorage + fallback mémoire) ─────────
+const _mem={};
+function storageAvailable(){try{const k='__t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}}
+const STORAGE_OK=(function(){try{return storageAvailable()}catch(e){return false}})();
+function storageGet(k){if(STORAGE_OK){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}}return Object.prototype.hasOwnProperty.call(_mem,k)?_mem[k]:null}
+function storageSet(k,v){_mem[k]=String(v);if(STORAGE_OK){try{localStorage.setItem(k,v);return true}catch(e){}}return false}
+function storageDel(k){delete _mem[k];if(STORAGE_OK){try{localStorage.removeItem(k)}catch(e){}}}
+
+const state={
+  keys:[],stopRequested:false,topic:DEFAULT_TOPIC,
+  refImage:null,refName:null,refForApi:null,styleAnalysis:null,isAnalyzing:false,
+  rawNews:[],analysis:null,angle:null,plan:null,images:[],isGenerating:false,
+  slideshow:{on:false,paused:false,idx:0,raf:null,t0:0}
+};
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function nowTime(){return new Date().toLocaleTimeString('fr-FR',{hour12:false})}
+function setStatus(t){const b=$('status-bar'),x=$('status-text');if(!b||!x)return;if(t){b.classList.add('visible');x.textContent=t}else b.classList.remove('visible')}
+let toastTO=null;
+function showToast(msg,type){type=type||'success';const t=$('toast');if(!t)return;t.classList.remove('visible','success','error','warn');t.textContent=msg;t.classList.add(type);void t.offsetWidth;t.classList.add('visible');if(toastTO)clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('visible'),3200)}
+function sanitize(t){if(t==null)return'';return String(t).replace(/[\u2018\u2019\u201B\u2032\u02BC]/g,"'").replace(/[\u201C\u201D\u201F\u2033]/g,'"').replace(/\u2013/g,'-').replace(/\u2014/g,'--').replace(/\u2026/g,'...').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').replace(/\u202F/g,' ')}
+function cleanTitle(raw){if(!raw)return'';let t=String(raw);t=t.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/&nbsp;/g,' ');t=t.replace(/\s+-\s+[^\-]{2,60}$/,'');t=t.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2013|\u2014/g,'-').replace(/\u2026/g,'...').replace(/\s+/g,' ').trim();return t}
+function trunc(t,n){if(!t)return'';const s=String(t).replace(/\s+/g,' ').trim();return s.length<=n?s:s.slice(0,n-1)+'…'}
+function cleanWritten(raw){if(!raw)return'';let s=String(raw).replace(/[\u2018\u2019\u201B\u2032\u02BC]/g,"'").replace(/[\u201C\u201D\u201F\u2033\u00AB\u00BB"]/g,'').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/\s+/g,' ').trim();s=s.replace(/[;]+$/,'.').replace(/\.+$/,'.');if(s&&!/[.!?…]$/.test(s))s+='.';return s}
+function resizeImage(dataUrl,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{try{let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)throw new Error('dim');const sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',.88))}catch(e){rej(new Error('Image illisible'))}};img.onerror=()=>rej(new Error('Format non pris en charge (utilisez JPG, PNG ou WebP)'));img.src=dataUrl})}
+
+// LOG
+function journalLog(msg,level){level=level||'info';const body=$('journal-body');if(!body)return;const icons={info:'·',highlight:'▶',success:'✓',warn:'!',error:'✕',news:'▸',img:'▸',style:'▸',plan:'◆',chorus:'◈'};const e=document.createElement('div');e.className='j-entry '+(level||'info');e.innerHTML='<span class="j-time">'+esc(nowTime())+'</span><span class="j-icon">'+(icons[level]||'·')+'</span><span class="j-msg">'+esc(msg)+'</span>';body.appendChild(e);body.scrollTop=body.scrollHeight;while(body.children.length>DEBUG_MAX)body.removeChild(body.firstChild)}
+let debugEntries=[];
+function debugLog(level,cat,msg,data){const body=$('tech-body');if(!body)return;const e=document.createElement('div');e.className='debug-entry '+level;let html='<span class="debug-time">'+nowTime()+'</span> ['+esc(cat)+'] '+esc(msg);if(data!==undefined&&data!==null){let ds=typeof data==='string'?data:JSON.stringify(data);if(ds.length>1500)ds=ds.slice(0,1500)+'…';html+='<pre style="margin:.2rem 0 0;padding:.2rem;background:#f7f7f7;font-size:.6rem;white-space:pre-wrap">'+esc(ds)+'</pre>'}e.innerHTML=html;body.appendChild(e);debugEntries.push({time:nowTime(),cat,msg});if(debugEntries.length>DEBUG_MAX)debugEntries.shift();while(body.children.length>DEBUG_MAX)body.removeChild(body.firstChild);body.scrollTop=body.scrollHeight}
+function copyDebug(){const lines=debugEntries.map(e=>e.time+' ['+e.cat+'] '+e.msg).join('\n');const fin=ok=>showToast(ok?'Console copiée':'Copie impossible',ok?'success':'error');try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(lines).then(()=>fin(true)).catch(()=>fin(false));return}}catch(e){}fin(false)}
+function revealSection(id){const el=$(id);if(!el)return;el.classList.remove('hidden');el.classList.add('open');const y=el.getBoundingClientRect().top+window.scrollY-40;window.scrollTo({top:y,behavior:'smooth'})}
+
+// ══════════════════════════════════════════════════════════════
+// CLÉS (pool parallèle + cooldown 429 + désactivation 401/403)
+// ══════════════════════════════════════════════════════════════
+function getStoredKeys(){const raw=storageGet(API_KEYS_STORAGE);if(!raw)return[];try{const a=JSON.parse(raw);return Array.isArray(a)?a.filter(k=>typeof k==='string'&&k.trim()):[]}catch(e){return[]}}
+function setStoredKeys(keys){let ok=false;try{ok=storageSet(API_KEYS_STORAGE,JSON.stringify(keys))}catch(e){}return ok}
+function refreshKeys(){const stored=getStoredKeys();const old=state.keys;state.keys=stored.map(k=>{const ex=old.find(p=>p.key===k);return ex||{key:k,active:true,cool:0,err:0}})}
+function hasActiveKey(){return state.keys.some(k=>k.active)}
+function getReadyKey(){const now=Date.now();const ready=state.keys.filter(k=>k.active&&k.cool<=now);if(!ready.length){const act=state.keys.filter(k=>k.active);if(!act.length)return{key:null,wait:2000};let m=60000;act.forEach(k=>{if(k.cool>now)m=Math.min(m,k.cool-now)});return{key:null,wait:Math.max(200,m)}}ready.sort((a,b)=>(a.lastUsed||0)-(b.lastUsed||0));return{key:ready[0],wait:0}}
+async function acquireKey(){for(;;){if(state.stopRequested)throw new Error('Arrêt demandé');if(!state.keys.some(k=>k.active))throw new Error('Aucune clé active : toutes ont été refusées par l API (401/402/403)');const{key,wait}=getReadyKey();if(key){key.lastUsed=Date.now();return key}await sleep(Math.min(wait,500))}}
+function renderKeys(){const el=$('api-keys-status');if(!el)return;if(!state.keys.length){el.innerHTML='';return}const now=Date.now();el.innerHTML=state.keys.map((k,i)=>{let s='<span class="key-state">Active</span>';if(!k.active)s='<span class="key-state dead">Inactive</span>';else if(k.cool>now)s='<span class="key-state cool">Cool '+Math.ceil((k.cool-now)/1000)+'s</span>';return '<div class="key-row"><span>#'+(i+1)+' · '+esc(k.key.slice(0,8))+'…'+esc(k.key.slice(-4))+'</span>'+s+'</div>'}).join('')}
+function updateApiPanel(keepInput){const input=$('api-keys-input'),line=$('api-status-line'),text=$('api-status-text');const n=state.keys.filter(k=>k.active).length;if(n>0){line.classList.add('ok');text.textContent=n+' clé(s) active(s) — '+n+' worker(s) image en parallèle'+(STORAGE_OK?'':' · session uniquement');if(!keepInput)input.value=state.keys.map(k=>k.key).join('\n')}else{line.classList.remove('ok');text.textContent=state.keys.length?'Toutes les clés sont inactives (refusées par l API) — vérifiez-les':'Aucune clé API enregistrée'}renderKeys();updateButtons()}
+function saveKeys(){
+  const raw=$('api-keys-input').value||'';
+  const seen=new Set(),valid=[];let ignored=0;
+  raw.split(/[\s,;]+/).forEach(tok=>{
+    const k=tok.replace(/["'`]/g,'').replace(/[^\x21-\x7E]/g,'');
+    if(!k||/^bearer$/i.test(k))return;
+    if(k.length<8){ignored++;return}
+    if(!seen.has(k)){seen.add(k);valid.push(k)}
+  });
+  const persisted=setStoredKeys(valid);
+  state.keys=valid.map(k=>({key:k,active:true,cool:0,err:0}));
+  updateApiPanel();
+  if(!valid.length)showToast('Aucune clé détectée','warn');
+  else if(!persisted)showToast(valid.length+' clé(s) actives (session uniquement — stockage indisponible)','warn');
+  else showToast(valid.length+' clé(s) enregistrée(s)'+(ignored?' · '+ignored+' ignorée(s)':''),'success');
+}
+
+// ══════════════════════════════════════════════════════════════
+// FETCH ROBUSTE
+// ══════════════════════════════════════════════════════════════
+async function apiFetch(url,options,label,tries){
+  options=options||{};tries=tries||4;let lastErr=null;
+  for(let a=0;a<tries;a++){
+    if(state.stopRequested)throw new Error('Arrêt demandé');
+    let key=null;
+    try{
+      key=await acquireKey();
+      const headers=Object.assign({},options.headers||{},{'Authorization':'Bearer '+key.key});
+      debugLog('api','REQ '+label,(options.method||'GET')+' · clé '+key.key.slice(-4)+' ('+(a+1)+'/'+tries+')');
+      const res=await fetch(url,Object.assign({},options,{headers}));
+      debugLog('response','RÉP '+label,'HTTP '+res.status);
+      if(res.ok){key.err=0;renderKeys();return res}
+      const body=await res.text().catch(()=>'');
+      if(res.status===401||res.status===402||res.status===403){
+        key.err++;
+        if(res.status!==403||key.err>=2){key.active=false;journalLog('Clé …'+key.key.slice(-4)+' refusée (HTTP '+res.status+') — désactivée','error');updateApiPanel(true)}else renderKeys();
+        lastErr=new Error('HTTP '+res.status+' '+body.slice(0,150));lastErr.status=res.status;
+        if(state.keys.some(k=>k.active))continue;
+        throw lastErr;
+      }
+      if(res.status===429){const wait=Math.min(90,15+a*15);key.cool=Date.now()+wait*1000;renderKeys();lastErr=new Error('HTTP 429');await sleep(Math.min(wait*1000,5000));continue}
+      if(res.status===400){const e=new Error('HTTP 400 '+body.slice(0,200));e.status=400;throw e}
+      if([500,502,503,504].includes(res.status)){const wait=Math.min(45,5+a*8);debugLog('warn',label,'HTTP '+res.status+' — attente '+wait+'s');lastErr=new Error('HTTP '+res.status);await sleep(wait*1000);continue}
+      lastErr=new Error('HTTP '+res.status);await sleep(3000);
+    }catch(e){
+      if(e.message==='Arrêt demandé'||/^Aucune clé/.test(e.message)||[400,401,402,403].includes(e.status))throw e;
+      lastErr=e;await sleep(Math.min(15000,3000+a*3000));
+    }
+  }
+  throw lastErr||new Error('Échec '+label);
+}
+
+// ══════════════════════════════════════════════════════════════
+// JSON ROBUSTE
+// ══════════════════════════════════════════════════════════════
+function repairJson(text){if(!text)return null;let c=String(text).trim();const fm=c.match(/```(?:json)?\s*([\s\S]*?)```/);if(fm)c=fm[1].trim();const fb=c.indexOf('{');if(fb<0)return null;c=c.slice(fb);const lb=c.lastIndexOf('}');if(lb>0)c=c.slice(0,lb+1);let out='',inS=false,esc2=false;for(let i=0;i<c.length;i++){const ch=c[i];if(esc2){if('"\\/bfnrtu'.includes(ch)){out+='\\'+ch}else out+=ch;esc2=false;continue}if(ch==='\\'){esc2=true;continue}if(ch==='"'){inS=!inS;out+=ch;continue}if(inS){if(ch==='\n')out+='\\n';else if(ch==='\r')out+='\\r';else if(ch==='\t')out+='\\t';else if(ch.charCodeAt(0)<32)out+='\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0');else out+=ch;continue}out+=ch}if(esc2)out+='\\';if(inS)out+='"';out=out.replace(/,\s*([}\]])/g,'$1');return out}
+function extractJson(text){const r=repairJson(text);if(!r)return null;try{return JSON.parse(r)}catch(e1){try{let ob=0,ok=0,inS=false,es=false;const t=r;for(let i=0;i<t.length;i++){const ch=t[i];if(es){es=false;continue}if(ch==='\\'){es=true;continue}if(ch==='"'){inS=!inS;continue}if(inS)continue;if(ch==='{')ob++;else if(ch==='}')ob--;else if(ch==='[')ok++;else if(ch===']')ok--}let b=t;if(inS)b+='"';while(ok-->0)b+=']';while(ob-->0)b+='}';return JSON.parse(b)}catch(e2){debugLog('error','PARSE',e2.message);return null}}}
+
+// ══════════════════════════════════════════════════════════════
+// NEWS
+// ══════════════════════════════════════════════════════════════
+async function fetchNews(q,size){const p=new URLSearchParams();p.set('q',q);p.set('lang','fr');p.set('country','FR');p.set('date','7d');p.set('sort','relevance');p.set('size',String(size));const url=NEWSFAPI_BASE+'?'+p;const res=await fetch(url,{headers:{'Accept':'application/json'}});if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();return (d.results||[]).map((it,i)=>({title:cleanTitle(it.title||''),description:cleanTitle(it.description||''),body:it.full_text?String(it.full_text).replace(/\s+/g,' '):'',source:it.sitename||it.host||'',pubDate:it.published_at||'',link:it.url||''})).filter(a=>a.title&&a.title.length>10)}
+async function collectNews(topic){journalLog('Collecte des articles…','news');const all=[],seen=new Set();const push=r=>r.forEach(a=>{const k=a.link||a.title;if(!seen.has(k)){seen.add(k);all.push(a)}});
+try{push(await fetchNews(topic,30));journalLog('Requête 1 : '+all.length+' articles','news')}catch(e){debugLog('warn','NEWS',e.message)}
+try{const r=await fetchNews(topic+' actualité',20);const b4=all.length;push(r);journalLog('Requête 2 : +'+(all.length-b4)+' articles','news')}catch(e){}
+all.sort((a,b)=>(b.pubDate?new Date(b.pubDate):0)-(a.pubDate?new Date(a.pubDate):0));journalLog(all.length+' articles collectés','success');return all}
+
+// ══════════════════════════════════════════════════════════════
+// LLM
+// ══════════════════════════════════════════════════════════════
+async function chat(sys,usr,label,maxTokens,temp){const body={model:MODEL_TEXT,messages:[{role:'system',content:sanitize(sys)},{role:'user',content:sanitize(usr)}],temperature:temp!==undefined?temp:.7,max_tokens:maxTokens||16000,reasoning_effort:'none',chat_template_kwargs:{enable_thinking:false}};const res=await apiFetch(API_BASE+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},label,3);const d=await res.json();const ch=d.choices&&d.choices[0];return (ch&&ch.message&&(ch.message.content||ch.message.reasoning_content))||null}
+async function vision(sys,usr,img,label,tokens,temp){const body={model:MODEL_TEXT,messages:[{role:'system',content:sanitize(sys)},{role:'user',content:[{type:'text',text:sanitize(usr)},{type:'image_url',image_url:{url:img}}]}],temperature:temp||.3,max_tokens:tokens||2500,reasoning_effort:'none',chat_template_kwargs:{enable_thinking:false}};const res=await apiFetch(API_BASE+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},label,3);const d=await res.json();const ch=d.choices&&d.choices[0];return (ch&&ch.message&&(ch.message.content||ch.message.reasoning_content))||null}
+
+// ══════════════════════════════════════════════════════════════
+// ANALYSE IMAGE DE RÉFÉRENCE (style + personnage)
+// ══════════════════════════════════════════════════════════════
+async function analyzeRef(dataUrl){
+  const sys='Tu es directeur artistique expert. Tu analyses une image de référence (une photo d identité visuelle) et tu extrais TOUT le vocabulaire pour reproduire son STYLE, plus une description du PERSONNAGE visible pour le recréer dans d autres images. Tu retournes TOUJOURS un JSON strict sans markdown.';
+  const usr=[
+    'Analyse cette image. Elle servira à générer 50 images dérivées : mêmes personnages récurrents, nouveaux personnages, décors, costumes, affiches — tout dans le même style.',
+    'Retourne UNIQUEMENT ce JSON :',
+    '{',
+    '"medium": "english medium (photograph, painting, illustration, 3D render...)",',
+    '"palette": ["#hex","...6 couleurs extraites"],',
+    '"palette_label": "français — description palette",',
+    '"lighting": "english lighting description",',
+    '"texture": "english texture, grain, material",',
+    '"color_character": "english saturation, contrast",',
+    '"mood": "english atmosphere",',
+    '"character": "ENGLISH — description physique complète du personnage visible (visage, âge, genre, cheveux, tenue, posture) pour le recréer de façon cohérente",',
+    '"style_summary": "ENGLISH — paragraph 5-8 sentences to use directly as style prompt for all future images"',
+    '}'
+  ].join('\n');
+  const c=await vision(sys,usr,dataUrl,'Analyse image',2500,.3);
+  const p=extractJson(c);if(!p)throw new Error('Analyse impossible');
+  const out={
+    medium:(p.medium||'').trim(),
+    palette:Array.isArray(p.palette)?p.palette.filter(h=>/^#[0-9a-f]{3,8}$/i.test(h)).slice(0,8):['#888','#ccc','#222','#eee','#555'],
+    palette_label:(p.palette_label||'').trim(),
+    lighting:(p.lighting||'').trim(),
+    texture:(p.texture||'').trim(),
+    color_character:(p.color_character||'').trim(),
+    mood:(p.mood||'').trim(),
+    character:(p.character||'').trim(),
+    style_summary:(p.style_summary||'').trim()
+  };
+  if(out.palette.length<3)out.palette=['#888','#ccc','#222','#eee','#555'];
+  return out;
+}
+function styleBlock(extra){const a=state.styleAnalysis;if(!a)return 'STYLE: clean neutral rendering.';
+  const parts=['VISUAL STYLE — follow EXACTLY:'];
+  if(a.medium)parts.push('MEDIUM: '+a.medium);
+  if(a.palette.length)parts.push('COLORS: '+a.palette.join(', '));
+  if(a.lighting)parts.push('LIGHTING: '+a.lighting);
+  if(a.texture)parts.push('TEXTURE: '+a.texture);
+  if(a.color_character)parts.push('COLOR: '+a.color_character);
+  if(a.mood)parts.push('MOOD: '+a.mood);
+  if(a.style_summary)parts.push('STYLE SUMMARY: '+a.style_summary);
+  if(extra)parts.push(extra);
+  return parts.join('\n');
+}
+function charBlock(){const a=state.styleAnalysis;if(!a||!a.character)return'';return 'CHARACTER (recurring anchor of the series, keep face and outfit consistent): '+a.character}
+function writtenTextRule(text){return [
+  'WRITTEN TEXT IN IMAGE — CRITICAL:',
+  'The following French text MUST appear written IN THE IMAGE as real physical lettering (painted sign, placard, poster, engraved shop sign), perfectly legible, correctly spelled, large capital letters:',
+  'TEXT: '+String(text).slice(0,120),
+  'The words are physical objects in the scene, not digital subtitles. Reproduce the French spelling letter by letter.'
+].join('\n')}
+
+// ══════════════════════════════════════════════════════════════
+// PIPELINE LLM : analyse → plan de 50 images
+// ══════════════════════════════════════════════════════════════
+async function llmAnalyze(articles,topic){
+  const sum=articles.slice(0,25).map((a,i)=>'['+(i+1)+'] '+a.title+' — '+trunc(a.body||a.description,400)).join('\n');
+  const sys='Tu es analyste éditorial senior pour un JT français. Analyse factuelle, pas de position politique. JSON strict sans markdown, sans guillemets doubles dans les chaînes (apostrophe droite seulement).';
+  const usr='Sujet : '+topic+'\n\n'+sum+'\n\nRetourne : {"synthese":"4-6 phrases","faits_cles":["12 faits bruts distincts, un par séquence d info, 10-15 mots chacun, véridiques et concrets"],"acteurs":["..."],"enjeux":["..."],"chiffres":["..."],"contexte":"3-4 phrases"}';
+  const c=await chat(sys,usr,'Analyse',6000,.4);return extractJson(c);
+}
+async function llmChorus(analysis,placards,topic){
+  const info=placards.map((p,i)=>'['+(i+1)+'] '+p.texte_pancarte).join('\n');
+  const sys=[
+    'Tu incarnes LE CHŒUR — entité intellectuelle des voix unifiées de Céline, Shakespeare, Dostoïevski, Nietzsche, Freud, Goethe, Rimbaud.',
+    'Il s exprime UNIQUEMENT PAR ÉCRIT sur des cartons d intertitres calligraphiés de cinéma muet.',
+    'Position humaniste de gauche : justice sociale, dignité, antiracisme, écologie, solidarité. Aucune haine, aucun racisme, aucune attaque personnelle.',
+    'JSON strict sans markdown, sans guillemets doubles dans les chaînes.'
+  ].join(' ');
+  const usr='Sujet : '+topic+'\n\nLes 12 pancartes d information :\n'+info+'\n\nPour chaque pancarte, écris un carton du Chœur : citation reformulée d un des 7 auteurs appliquée à l actualité, 18-28 mots, humaniste de gauche. Alterne les auteurs (chacun au moins une fois).\n\nRetourne : {"responses":[{"index":1,"auteur":"Nietzsche","texte_carton":"..."} ... 12 exactement]}';
+  const c=await chat(sys,usr,'Chœur',4500,.75);const p=extractJson(c);if(!p||!Array.isArray(p.responses))return null;
+  const out=p.responses.slice(0,12).map((r,i)=>({auteur:String(r.auteur||['Nietzsche','Céline','Shakespeare','Dostoïevski','Freud','Goethe','Rimbaud'][i%7]).trim(),texte_carton:cleanWritten(r.texte_carton||'')}));
+  while(out.length<12)out.push({auteur:'Goethe',texte_carton:'Le Chœur observe en silence. La vérité n a pas besoin de crier.'});
+  return out;
+}
+async function llmPlacards(analysis,angle,topic){
+  const sys='Tu es rédacteur d un JT français muet. Chaque info est un TEXTE ÉCRIT sur une pancarte : 10-15 mots, gros caractères lisibles, un seul fait concret par pancarte. JSON strict sans markdown, sans guillemets doubles dans les chaînes.';
+  const usr=[
+    'Sujet : '+topic+'. Angle : '+(angle.angle_editorial||'')+'.',
+    'Faits clés : '+((analysis.faits_cles||[]).join(' | ')),
+    'Chiffres : '+((analysis.chiffres||[]).join(' | ')),
+    'Acteurs : '+((analysis.acteurs||[]).join(' | ')),
+    'Contexte : '+(analysis.contexte||''),
+    '',
+    'Rédige 12 pancartes (10-15 mots chacune, un fait brut vérifiable, texte 1 = ouverture, texte 12 = conclusion).',
+    'Pour chaque pancarte propose AUSSI une enseigne (2-4 mots, nom de commerce ou affiche de rue liée au fait).',
+    'Retourne : {"segments":[{"index":1,"texte_pancarte":"...","enseigne":"NOM COURT"} ... 12 exactement],"titre_jt":"titre court","logline":"..."}'
+  ].join('\n');
+  const c=await chat(sys,usr,'Pancartes',4500,.55);const p=extractJson(c);if(!p||!Array.isArray(p.segments))return null;
+  const out=p.segments.slice(0,12).map((s,i)=>({texte_pancarte:cleanWritten(s.texte_pancarte||''),enseigne:String(s.enseigne||'AFFICHAGE').replace(/["«»]/g,'').toUpperCase().slice(0,36)}));
+  while(out.length<12)out.push({texte_pancarte:'Information en cours de vérification.',enseigne:'AFFICHAGE MUNICIPAL'});
+  return {titre_jt:(p.titre_jt||'Le Journal — '+topic),logline:(p.logline||''),segments:out};
+}
+async function llmAngle(analysis,topic){
+  const sys='Tu es rédacteur en chef d un JT français. JSON strict sans markdown.';
+  const usr='Sujet : '+topic+'\nSynthèse : '+(analysis.synthese||'')+'\nFaits : '+((analysis.faits_cles||[]).join(' | '))+'\n\nRetourne : {"angle_editorial":"une phrase directrice informative, pas militante","ton":"sobre et factuel"}';
+  const c=await chat(sys,usr,'Angle',2000,.5);return extractJson(c);
+}
+async function llmWorld(analysis,topic){
+  const sys='Tu es directeur artistique d un journal visuel. Tu inventes un monde riche autour d une actualité : personnages secondaires, décors, costumes, affiches. JSON strict sans markdown, sans guillemets doubles dans les chaînes (apostrophe droite seulement).';
+  const usr=[
+    'Sujet : '+topic+'.',
+    'Synthèse : '+(analysis.synthese||''),
+    'Enjeux : '+((analysis.enjeux||[]).join(' | ')),
+    'Acteurs : '+((analysis.acteurs||[]).join(' | ')),
+    '',
+    'Invente pour illustrer ce journal :',
+    '- 10 NOUVEAUX personnages (pas le présentateur) : travailleurs, passants, militants, commerçants, enfants, aînés... VARIE genre, âge, ethnie, métier, humeur. Chacun : une phrase anglaise de description visuelle + une action.',
+    '- 10 DÉCORS : lieux liés à l actualité (marché, assemblée, rue, usine, café, bibliothèque, manif, hôpital, école, gare...). Chacun : une phrase anglaise. AUCUN visage dans les décors.',
+    '- 5 COSTUMES/PROPS : tenues ou objets emblématiques liés au sujet (costume de député, blouse, gilet jaune, tricot militant, écharpe...). Chacun : une phrase anglaise.',
+    '',
+    'Retourne : {"chars":[{"desc":"english sentence","action":"english short action"}... 10],',
+    '"decors":[{"desc":"english sentence"}... 10],',
+    '"costumes":[{"desc":"english sentence"}... 5]}'
+  ].join('\n');
+  const c=await chat(sys,usr,'Monde visuel',8000,.85);return extractJson(c);
+}
+
+// ══════════════════════════════════════════════════════════════
+// CONSTRUCTION DU PLAN (50 items ordonnés en récit)
+// ══════════════════════════════════════════════════════════════
+function buildPlan(placards,chorus,world,topic){
+  world=world||{};
+  const asArr=a=>Array.isArray(a)?a.map(x=>typeof x==='string'?{desc:x}:(x||{})).filter(x=>x.desc):[];
+  const items=[];
+  // 1. AFFICHE TITRE
+  items.push({kind:'title',cat:'title',label:'Affiche titre',caption:placards.titre_jt,useRef:false,prompt:[
+    'MOVIE-POSTER STYLE TITLE CARD for a French news journal, vertical 9:16.',
+    styleBlock(),
+    writtenTextRule(placards.titre_jt),
+    'A striking poster composition: the recurring presenter character standing centered in a heroic quiet pose, holding the title on a large painted placard. Background: posters and shop signs echoing the journal theme.',
+    charBlock()
+  ].join('\n\n')});
+  // 2. 24 images alternées info / chœur (référence personnage pour info)
+  for(let i=0;i<12;i++){
+    const p=placards.segments[i],c=chorus[i];
+    // info
+    items.push({kind:'info',cat:'info',label:'Pancarte '+(i+1),caption:p.texte_pancarte,useRef:true,prompt:[
+      'NEWS SCENE — SILENT VISUAL JOURNAL, vertical 9:16.',
+      styleBlock(),
+      charBlock(),
+      writtenTextRule(p.texte_pancarte),
+      'The recurring presenter performs a slow meditative gesture (slow tai-chi / slow kata / slow walking meditation / statue-like pose), and raises a big cardboard placard with the written text toward the camera.',
+      'In the background, a shop sign reads: '+p.enseigne+' — and wall posters echo the news topic: '+trunc(topic,80)+'.',
+      'Facial expression sober and focused. No speech, no mouth movement. Cinematic composition, one clear readable shot of the text.'
+    ].join('\n\n')});
+    // chorus
+    items.push({kind:'chorus',cat:'chorus',label:'Carton '+(i+1),caption:c.texte_carton,author:c.auteur,useRef:false,prompt:[
+      'SILENT-FILM INTERTITLE CARD — vertical 9:16.',
+      styleBlock(),
+      writtenTextRule(c.texte_carton),
+      'An ornate hand-lettered calligraphic title card fills the frame: decorative border in the reference style, the French text perfectly legible in the center.',
+      'At the bottom of the card, a signature line reads: — '+c.auteur+'.',
+      'Beside or behind the card, a mysterious Chorus silhouette in a striking statue-like pose, same figure across the whole series, holding the card.'
+    ].join('\n\n')});
+  }
+  // 3. nouveaux personnages
+  asArr(world.chars).slice(0,PLAN.chars).forEach((ch,i)=>{
+    items.push({kind:'char',cat:'chars',label:'Personnage '+(i+1),caption:ch.action||'',useRef:false,prompt:[
+      'PORTRAIT — NEW CHARACTER of the journal universe, vertical 9:16.',
+      styleBlock('Same visual universe as the reference image: identical medium, palette and lighting — but this is a DIFFERENT person, do not copy the reference face.'),
+      ch.desc,
+      ch.action?('Action: '+ch.action):'',
+      'Full or medium shot, expressive face, body language tied to the news topic: '+trunc(topic,80)+'. No written text needed in this image.'
+    ].filter(Boolean).join('\n\n')});
+  });
+  // 4. décors
+  asArr(world.decors).slice(0,PLAN.decors).forEach((d,i)=>{
+    items.push({kind:'decor',cat:'decors',label:'Décor '+(i+1),caption:'',useRef:false,prompt:[
+      'ESTABLISHING SET — DECOR of the journal universe, vertical 9:16.',
+      styleBlock('Same visual universe as the reference image: identical medium, palette, lighting and texture.'),
+      d.desc,
+      'Wide shot, NO human faces, NO silhouettes. The place tells the news story: '+trunc(topic,80)+'. Environmental details: shop signs, posters, newspapers with legible French headlines related to the topic.'
+    ].join('\n\n')});
+  });
+  // 5. costumes / props
+  asArr(world.costumes).slice(0,PLAN.extras).forEach((cst,i)=>{
+    items.push({kind:'extra',cat:'extras',label:'Costume '+(i+1),caption:'',useRef:false,prompt:[
+      'DETAIL SHOT — COSTUME / PROP of the journal universe, vertical 9:16.',
+      styleBlock('Same visual universe as the reference image.'),
+      cst.desc,
+      'Close-up still-life composition on fabric, textures, emblems or objects related to the news: '+trunc(topic,80)+'. Cinematic lighting, shallow depth of field. No faces.'
+    ].join('\n\n')});
+  });
+  // compléter si le LLM a fourni moins d'éléments
+  while(items.filter(x=>x.kind==='char').length<PLAN.chars){
+    const n=items.filter(x=>x.kind==='char').length+1;
+    items.push({kind:'char',cat:'chars',label:'Personnage '+n,caption:'',useRef:false,prompt:['PORTRAIT — NEW CHARACTER, vertical 9:16.',styleBlock('Same universe as the reference image, different person.'),'A French passerby, age '+(20+n*5)+', expressive, in the street, tied to the news: '+trunc(topic,80),'No written text.'].join('\n\n')});
+  }
+  while(items.filter(x=>x.kind==='decor').length<PLAN.decors){
+    const n=items.filter(x=>x.kind==='decor').length+1;
+    items.push({kind:'decor',cat:'decors',label:'Décor '+n,caption:'',useRef:false,prompt:['ESTABLISHING SET — DECOR, vertical 9:16.',styleBlock('Same universe as the reference image.'),'A French urban location related to: '+trunc(topic,80)+'. No human faces. Posters and signs in French.'].join('\n\n')});
+  }
+  while(items.filter(x=>x.kind==='extra').length<PLAN.extras){
+    const n=items.filter(x=>x.kind==='extra').length+1;
+    items.push({kind:'extra',cat:'extras',label:'Costume '+n,caption:'',useRef:false,prompt:['DETAIL SHOT — COSTUME / PROP, vertical 9:16.',styleBlock('Same universe as the reference image.'),'Clothes and objects related to: '+trunc(topic,80)+'. Close-up, no faces.'].join('\n\n')});
+  }
+  items.forEach((it,i)=>{it.index=i+1;it.status='pending';it.url=null;it.error=null});
+  return items.slice(0,TOTAL_IMAGES);
+}
+
+// ══════════════════════════════════════════════════════════════
+// GÉNÉRATION D'IMAGES (agnes-image-2.1-flash, référence pour info/title)
+// ══════════════════════════════════════════════════════════════
+async function generateImage(it){
+  const body={model:MODEL_IMAGE,prompt:sanitize(it.prompt),n:1,size:IMG_SIZE,ratio:IMG_RATIO,extra_body:{response_format:'url'}};
+  if(it.useRef&&state.refForApi)body.extra_body.image=[state.refForApi]; // votre photo en référence → même personnage
+  const res=await apiFetch(API_BASE+'/images/generations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},'Image '+(it.useRef?'+ref':'text'),4);
+  const d=await res.json();
+  const item=d.data&&d.data[0];
+  if(item&&item.url)return item.url;
+  if(item&&item.b64_json)return 'data:image/png;base64,'+item.b64_json;
+  debugLog('error','IMAGE RÉP',JSON.stringify(d).slice(0,400));throw new Error('Réponse sans image');
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDU PROGRESSIF
+// ══════════════════════════════════════════════════════════════
+const CAT_LABEL={title:'Affiche',info:'Info',chorus:'Chœur',char:'Perso',chars:'Perso',decor:'Décor',decors:'Décor',extra:'Costume',extras:'Costume'};
+const CAT_CLS={title:'pc-title',info:'pc-info',chorus:'pc-chorus',char:'pc-char',chars:'pc-char',decor:'pc-decor',decors:'pc-decor',extra:'pc-extra',extras:'pc-extra'};
+function doneCount(){return state.images.filter(i=>i.status==='done').length}
+function updateBadges(){$('images-badge').textContent=doneCount()+'/'+state.images.length;$('slideshow-btn').disabled=doneCount()===0;$('slideshow-btn').textContent='▶ Diaporama ('+doneCount()+' images)'}
+function cardHtml(it){
+  let inner='';
+  if(it.status==='done'&&it.url)inner='<img src="'+esc(it.url)+'" alt="" referrerpolicy="no-referrer">';
+  else if(it.status==='error')inner='<div class="ph">✕ '+esc((it.error||'').slice(0,60))+'<button type="button" class="btn btn-small" data-retry="'+it.index+'">Relancer</button></div>';
+  else inner='<div class="ph"><div class="spin"></div>'+esc(it.label)+'</div>';
+  return '<div class="img-card '+(it.status==='done'?'done':it.status==='error'?'error':'generating')+'" data-idx="'+it.index+'">'+
+    '<span class="tag">'+esc(CAT_LABEL[it.kind]||it.kind)+'</span>'+inner+'<span class="n">'+it.index+'/'+state.images.length+'</span></div>';
+}
+function renderImages(){
+  const grid=$('images-grid');if(!grid)return;
+  grid.innerHTML=state.images.map(cardHtml).join('');
+  updateBadges();
+}
+function updateCard(it){
+  const old=document.querySelector('.img-card[data-idx="'+it.index+'"]');
+  if(!old){renderImages();return}
+  const tmp=document.createElement('div');tmp.innerHTML=cardHtml(it);
+  old.replaceWith(tmp.firstChild);updateBadges();
+}
+async function retryImage(idx){
+  if(state.isGenerating)return;
+  const it=state.images.find(x=>x.index===idx);if(!it)return;
+  if(!hasActiveKey()){showToast('Aucune clé active','error');return}
+  it.status='generating';it.error=null;updateCard(it);
+  try{it.url=await generateImage(it);it.status='done';journalLog(it.label+' : image prête','img')}
+  catch(e){it.status='error';it.error=e.message;debugLog('error','IMAGE',e.message)}
+  updateCard(it);
+}
+function renderPlan(){
+  const v=$('plan-view');if(!v||!state.plan)return;
+  v.innerHTML=state.plan.map(it=>'<div class="plan-item"><span class="plan-cat '+CAT_CLS[it.kind]+'">'+CAT_LABEL[it.kind]+'</span><span class="pi-text">'+esc(it.caption||it.label)+'</span><span class="pi-kind">#'+it.index+'</span></div>').join('');
+}
+function renderNews(){
+  const v=$('news-view');if(!v)return;
+  v.innerHTML=state.rawNews.slice(0,25).map((a,i)=>'<div class="news-row"><span class="news-idx">'+(i+1)+'</span><strong>'+esc(a.title)+'</strong>'+(a.description?'<div class="news-desc">'+esc(trunc(a.description,200))+'</div>':'')+'<div class="news-src">'+esc(a.source)+'</div></div>').join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// PIPELINE
+// ══════════════════════════════════════════════════════════════
+async function runJournal(){
+  if(state.isGenerating)return;
+  const topic=($('topic-input').value||'').trim()||DEFAULT_TOPIC;
+  state.topic=topic;try{storageSet(TOPIC_STORAGE,topic)}catch(e){}
+  state.isGenerating=true;state.stopRequested=false;updateButtons();debugEntries=[];$('journal-body').innerHTML='';$('tech-body').innerHTML='';
+  journalLog('Journal diaporama — sujet : '+topic,'highlight');
+  try{
+    if(state.refImage&&!state.styleAnalysis){journalLog('Analyse automatique de la photo de référence…','style');await runAnalysis()}
+    if(state.stopRequested)throw new Error('Arrêt demandé');
+    // 1. NEWS
+    setStatus('Collecte des articles…');
+    state.rawNews=await collectNews(topic);
+    $('news-badge').textContent=state.rawNews.length;renderNews();revealSection('section-news');
+    if(!state.rawNews.length)throw new Error('Aucun article collecté');
+    // 2. ANALYSE + ANGLE
+    setStatus('Analyse éditoriale…');
+    journalLog('Analyse éditoriale…','plan');
+    state.analysis=await llmAnalyze(state.rawNews,topic);if(!state.analysis)throw new Error('Analyse impossible');
+    state.angle=await llmAngle(state.analysis,topic);
+    if(state.stopRequested)throw new Error('Arrêt demandé');
+    // 3. PANCARTES + CHŒUR + MONDE
+    setStatus('Écriture des pancartes…');
+    journalLog('Rédaction des 12 pancartes…','plan');
+    const placards=await llmPlacards(state.analysis,state.angle,topic);if(!placards)throw new Error('Pancartes impossibles');
+    if(state.stopRequested)throw new Error('Arrêt demandé');
+    setStatus('Cartons du Chœur…');
+    journalLog('Le Chœur écrit ses cartons…','chorus');
+    const chorus=await llmChorus(state.analysis,placards.segments,topic);if(!chorus)throw new Error('Cartons impossibles');
+    if(state.stopRequested)throw new Error('Arrêt demandé');
+    setStatus('Monde visuel (personnages, décors, costumes)…');
+    journalLog('Invention du monde visuel : 10 personnages, 10 décors, 5 costumes…','plan');
+    const world=await llmWorld(state.analysis,topic)||{chars:[],decors:[],costumes:[]};
+    // 4. PLAN 50
+    state.plan=buildPlan(placards,chorus,world,topic);
+    state.images=state.plan;
+    $('plan-badge').textContent=state.images.length;renderPlan();revealSection('section-plan');
+    journalLog('Plan : '+state.images.length+' images — '+CAT_LABEL.title+' 1 · infos '+PLAN.info+' · chœur '+PLAN.chorus+' · personnages '+PLAN.chars+' · décors '+PLAN.decors+' · costumes '+PLAN.extras,'plan');
+    // 5. GÉNÉRATION PARALLÈLE (1 worker par clé, progressif)
+    revealSection('section-images');
+    renderImages();
+    await generateAll();
+    journalLog('Terminé : '+doneCount()+'/'+state.images.length+' images prêtes.','success');
+    showToast('Journal prêt : '+doneCount()+' images','success');
+  }catch(e){
+    if(e.message==='Arrêt demandé'){journalLog('Interrompu.','warn');showToast('Interrompu','warn')}
+    else{debugLog('error','PIPELINE',e.message);journalLog('Erreur : '+e.message,'error');showToast(e.message,'error')}
+  }
+  state.isGenerating=false;state.stopRequested=false;setStatus(null);updateButtons();
+}
+async function generateAll(){
+  const nActive=state.keys.filter(k=>k.active).length;
+  const workers=Math.max(1,Math.min(nActive||1,4));
+  journalLog('Génération parallèle : '+workers+' worker(s) ('+nActive+' clé(s)).','img');
+  let cursor=0;
+  async function worker(){
+    while(cursor<state.images.length){
+      if(state.stopRequested)return;
+      if(!hasActiveKey())return;
+      const it=state.images[cursor++];
+      it.status='generating';updateCard(it);
+      setStatus('Image '+(doneCount()+1)+' en cours · '+(CAT_LABEL[it.kind]||it.kind)+' '+it.index+'/'+state.images.length);
+      try{
+        it.url=await generateImage(it);it.status='done';
+        journalLog(it.label+' ('+it.index+') prête','img');
+      }catch(e){
+        if(e.message==='Arrêt demandé'){it.status='pending';updateCard(it);return}
+        it.status='error';it.error=e.message;debugLog('error','IMAGE '+it.index,e.message);
+        journalLog('Image '+it.index+' en échec : '+e.message.slice(0,100),'error');
+      }
+      updateCard(it);
+    }
+  }
+  const ws=[];for(let i=0;i<workers;i++)ws.push(worker());
+  await Promise.allSettled(ws);
+}
+function requestStop(){if(!state.isGenerating)return;state.stopRequested=true;showToast('Arrêt en cours…','warn')}
+function updateButtons(){$('launch-btn').disabled=state.isGenerating||!hasActiveKey();$('stop-btn').classList.toggle('visible',state.isGenerating);updateBadges()}
+
+// ══════════════════════════════════════════════════════════════
+// DIAPOSITIVE — Ken Burns + fondus croisés (GSAP si dispo, sinon natif)
+// ══════════════════════════════════════════════════════════════
+const HAS_GSAP=(typeof gsap!=='undefined');
+function doneImages(){return state.images.filter(i=>i.status==='done'&&i.url).sort((a,b)=>a.index-b.index)}
+function currentSlides(){return doneImages()}
+function showSlide(list,i,token){
+  const stage=$('slideshow-stage');
+  const old=Array.from(stage.querySelectorAll('.slide'));
+  const it=list[i%list.length];
+  const el=document.createElement('div');el.className='slide';
+  const img=new Image();img.alt='';img.referrerPolicy='no-referrer';img.src=it.url;
+  el.appendChild(img);stage.appendChild(el);
+  const dir=(i%2===0)?1:-1;
+  const dur=(SLIDE_MS+1200)/1000;
+  if(HAS_GSAP){
+    gsap.fromTo(el,{opacity:0},{opacity:1,duration:1.2,ease:'power1.inOut'});
+    gsap.fromTo(img,{scale:1.02,xPercent:-1.5*dir,yPercent:1*dir},{scale:KENBURNS,xPercent:1.5*dir,yPercent:-1*dir,duration:dur,ease:'none'});
+  }else{
+    el.style.transition='opacity 1.2s';
+    img.style.transition='transform '+dur+'s linear';
+    img.style.transform='scale(1.02) translate('+(-1.5*dir)+'%,'+(1*dir)+'%)';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity='1';img.style.transform='scale('+KENBURNS+') translate('+(1.5*dir)+'%,'+(-1*dir)+'%)'}));
+  }
+  // légende
+  const cap=$('slide-caption'),box=$('cap-box');
+  if(HAS_GSAP)gsap.killTweensOf(cap);
+  if(it.caption){
+    box.innerHTML=esc(it.caption)+(it.author?'<span class="cap-author">— '+esc(it.author)+'</span>':'');
+    cap.style.display='';
+    if(HAS_GSAP){gsap.fromTo(cap,{opacity:0,y:12},{opacity:1,y:0,duration:.8,delay:.6})}
+    else{cap.style.transition='none';cap.style.opacity='0';void cap.offsetWidth;cap.style.transition='opacity .8s .6s';cap.style.opacity='1'}
+  }else{cap.style.opacity='0';cap.style.display='none'}
+  // sortie en fondu des anciennes diapositives
+  old.forEach(sl=>{
+    if(HAS_GSAP){gsap.killTweensOf(sl);gsap.to(sl,{opacity:0,duration:1.2,onComplete:()=>sl.remove()})}
+    else{sl.style.transition='opacity 1.2s';sl.style.opacity='0';setTimeout(()=>sl.remove(),1300)}
+  });
+  // compteur + barre
+  $('ss-counter').textContent=(i%list.length+1)+' / '+list.length+' · '+(CAT_LABEL[it.kind]||it.kind)+' '+it.index;
+  $('slideshow-fill').style.width='0%';
+  const t0=performance.now();
+  const tick=()=>{
+    if(!state.slideshow.on||state.slideshow.token!==token)return;
+    $('slideshow-fill').style.width=Math.min(100,(performance.now()-t0)/SLIDE_MS*100)+'%';
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function slideshowLoop(){
+  const ss=state.slideshow;if(!ss.on)return;
+  const list=currentSlides();if(!list.length)return;
+  if(ss.timer)clearTimeout(ss.timer);
+  ss.token=(ss.token||0)+1;
+  showSlide(list,ss.idx%list.length,ss.token);
+  ss.timer=setTimeout(()=>{
+    if(!ss.on)return;
+    if(ss.paused){ss.waitResume=true}
+    else{ss.idx++;slideshowLoop()}
+  },SLIDE_MS);
+}
+function startSlideshow(startIdx){
+  const list=doneImages();
+  if(!list.length){showToast('Aucune image prête','warn');return}
+  const ss=state.slideshow;
+  $('slideshow-stage').querySelectorAll('.slide').forEach(sl=>sl.remove());
+  ss.on=true;ss.paused=false;ss.waitResume=false;ss.idx=(typeof startIdx==='number'&&startIdx>=0)?startIdx:0;
+  $('ss-pause').textContent='⏸ Pause';
+  $('slideshow-overlay').classList.add('visible');
+  journalLog('Diaporama lancé ('+list.length+' images'+(HAS_GSAP?' · GSAP':' · animations natives')+')','img');
+  slideshowLoop();
+}
+function resumeSlideshow(){const ss=state.slideshow;ss.paused=false;if(ss.waitResume){ss.waitResume=false;ss.idx++;slideshowLoop()}}
+function stopSlideshow(){
+  const ss=state.slideshow;ss.on=false;if(ss.timer)clearTimeout(ss.timer);
+  $('slideshow-stage').querySelectorAll('.slide').forEach(sl=>{if(HAS_GSAP)gsap.killTweensOf(sl);sl.remove()});
+  $('slideshow-overlay').classList.remove('visible');$('slideshow-fill').style.width='0%';
+}
+
+// ══════════════════════════════════════════════════════════════
+// RÉFÉRENCE / INIT / EVENTS
+// ══════════════════════════════════════════════════════════════
+function updateRefPanel(){
+  const has=!!state.refImage,analyzed=!!state.styleAnalysis;
+  $('ref-image-preview').src=has?state.refImage:'';$('ref-image-preview').classList.toggle('hidden',!has);
+  $('ref-analyze-btn').disabled=!has||state.isAnalyzing;
+  const line=$('ref-status-line'),text=$('ref-status-text');
+  if(analyzed){$('ref-panel').classList.add('ref-ok');line.classList.add('ok');text.textContent='Style + personnage analysés — les scènes présentateur réutiliseront votre photo.'}
+  else if(has){$('ref-panel').classList.remove('ref-ok');line.classList.remove('ok');text.textContent='Image chargée — cliquez sur Analyser.'}
+  else{$('ref-panel').classList.remove('ref-ok');line.classList.remove('ok');text.textContent='Aucune image — style neutre, pas de personnage récurrent.'}
+  const el=$('ref-style-analysis');
+  if(!analyzed){el.classList.remove('visible');el.innerHTML='';return}
+  const a=state.styleAnalysis;
+  el.innerHTML='<span class="sa-key">▸ PALETTE</span> '+(a.palette_label||'')+'<div class="palette-swatches">'+a.palette.map(c=>'<span class="palette-swatch" style="background:'+esc(c)+'"></span>').join('')+'</div>'+
+    (a.character?'<span class="sa-key">▸ PERSONNAGE</span> '+esc(a.character)+'\n':'')+
+    (a.style_summary?'<span class="sa-key">▸ SYNTHÈSE STYLE</span> '+esc(a.style_summary):'');
+  el.classList.add('visible');
+}
+function persistRef(){
+  try{
+    if(!state.refImage){storageDel(REF_STORAGE);return true}
+    return storageSet(REF_STORAGE,JSON.stringify({img:state.refImage,name:state.refName,analysis:state.styleAnalysis}));
+  }catch(e){return false}
+}
+function restoreRef(){
+  const raw=storageGet(REF_STORAGE);if(!raw)return;
+  try{
+    const d=JSON.parse(raw);
+    if(d&&typeof d.img==='string'&&d.img.indexOf('data:image/')===0){
+      state.refImage=d.img;state.refForApi=d.img;state.refName=d.name||'référence';
+      const a=d.analysis;
+      if(a&&Array.isArray(a.palette)&&typeof a.style_summary==='string')state.styleAnalysis=a;
+    }
+  }catch(e){}
+}
+function loadRefFile(f){
+  if(!f)return;
+  if(!(f.type||'').startsWith('image/')&&!/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'')){showToast('Ce fichier n est pas une image','error');return}
+  if(f.size>30*1024*1024){showToast('Image trop lourde (max 30 Mo)','error');return}
+  const r=new FileReader();
+  r.onerror=()=>showToast('Lecture du fichier impossible','error');
+  r.onload=async ev=>{
+    try{
+      const small=await resizeImage(ev.target.result,1024);
+      state.refImage=small;state.refForApi=small;state.refName=f.name;state.styleAnalysis=null;
+      const ok=persistRef();updateRefPanel();
+      journalLog('Image chargée : '+f.name,'style');
+      showToast(ok?'Image enregistrée':'Image chargée (session uniquement)',ok?'success':'warn');
+    }catch(e){showToast(e.message||'Image invalide','error');debugLog('error','IMAGE REF',e.message)}
+  };
+  r.readAsDataURL(f);
+}
+function clearRef(){
+  state.refImage=null;state.refForApi=null;state.refName=null;state.styleAnalysis=null;
+  persistRef();updateRefPanel();showToast('Image retirée','success');
+}
+async function runAnalysis(){
+  if(!state.refImage||state.isAnalyzing)return;
+  if(!hasActiveKey()){showToast('Ajoutez une clé API','error');return}
+  state.isAnalyzing=true;updateRefPanel();setStatus('Analyse de l image…');journalLog('Analyse du style et du personnage…','style');
+  try{
+    state.styleAnalysis=await analyzeRef(state.refImage);
+    state.refForApi=state.refImage;
+    persistRef();
+    journalLog('Style : '+(state.styleAnalysis.medium||'—'),'style');
+    journalLog('Personnage récurrent verrouillé.','style');
+    showToast('Style + personnage analysés','success');
+  }catch(e){debugLog('error','ANALYSE',e.message);journalLog('Analyse impossible : '+e.message,'error');showToast('Analyse impossible : '+String(e.message).slice(0,90),'error')}
+  state.isAnalyzing=false;updateRefPanel();setStatus(null);
+}
+function init(){
+  refreshKeys();updateApiPanel();restoreRef();
+  const storedTopic=storageGet(TOPIC_STORAGE);$('topic-input').value=storedTopic||DEFAULT_TOPIC;
+  updateRefPanel();
+  $('api-save-btn').addEventListener('click',saveKeys);
+  $('launch-btn').addEventListener('click',()=>{if(hasActiveKey())runJournal();else showToast('Ajoutez une clé API','error')});
+  $('stop-btn').addEventListener('click',requestStop);
+  $('ref-image-input').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';loadRefFile(f)});
+  $('ref-clear-btn').addEventListener('click',clearRef);
+  const drop=document.querySelector('.ref-drop');
+  ['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>e.preventDefault()));
+  drop.addEventListener('drop',e=>{e.preventDefault();loadRefFile(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])});
+  $('ref-analyze-btn').addEventListener('click',runAnalysis);
+  document.querySelectorAll('.section-header').forEach(h=>h.addEventListener('click',()=>h.parentElement.classList.toggle('open')));
+  document.querySelectorAll('.debug-tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.debug-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
+    $('journal-body').classList.toggle('hidden',t.dataset.tab!=='journal');$('tech-body').classList.toggle('hidden',t.dataset.tab!=='tech')}));
+  $('debug-copy-btn').addEventListener('click',copyDebug);
+  $('debug-clear-btn').addEventListener('click',()=>{$('journal-body').innerHTML='';$('tech-body').innerHTML='';debugEntries=[]});
+  $('debug-collapse-btn').addEventListener('click',()=>{const p=$('debug-panel');p.classList.toggle('collapsed');$('debug-collapse-btn').textContent=p.classList.contains('collapsed')?'+':'−'});
+  // diaporama
+  $('slideshow-btn').addEventListener('click',()=>startSlideshow(0));
+  $('ss-pause').addEventListener('click',()=>{const ss=state.slideshow;if(!ss.on)return;if(ss.paused){$('ss-pause').textContent='⏸ Pause';resumeSlideshow()}else{ss.paused=true;$('ss-pause').textContent='▶ Reprendre'}});
+  $('ss-skip').addEventListener('click',()=>{const ss=state.slideshow;if(!ss.on)return;if(ss.timer)clearTimeout(ss.timer);ss.idx++;ss.paused=false;ss.waitResume=false;$('ss-pause').textContent='⏸ Pause';slideshowLoop()});
+  $('ss-exit').addEventListener('click',stopSlideshow);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')stopSlideshow()});
+  $('images-grid').addEventListener('click',e=>{
+    const rb=e.target.closest('[data-retry]');
+    if(rb){retryImage(parseInt(rb.dataset.retry,10));return}
+    const card=e.target.closest('.img-card.done');
+    if(card){const list=doneImages();const k=list.findIndex(x=>x.index===parseInt(card.dataset.idx,10));startSlideshow(Math.max(0,k))}
+  });
+  setInterval(renderKeys,1000);
+  updateButtons();
+  journalLog('VISUAL.JOURNAL v9.1 prêt — 50 images · '+MODEL_IMAGE+' · diaporama '+(HAS_GSAP?'GSAP (CDN)':'natif (CDN bloqué, fallback actif)')+'.','highlight');
+  if(!STORAGE_OK)journalLog('Stockage navigateur indisponible : téléchargez le fichier et ouvrez-le directement dans le navigateur pour conserver les clés.','warn');
+}
+window.addEventListener('error',e=>{try{showToast('Erreur script : '+e.message,'error')}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{showToast('Erreur : '+((e.reason&&e.reason.message)||e.reason),'error')}catch(_){}});
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

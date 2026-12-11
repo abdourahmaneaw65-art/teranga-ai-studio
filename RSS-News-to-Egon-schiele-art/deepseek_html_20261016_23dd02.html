@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Schiele Journal — Actualité en 4 tableaux</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;background:#1a0f0a;color:#e8dcc8;min-height:100vh;padding:1rem 1rem 12rem;font-size:14px;line-height:1.5}
+.wrap{max-width:1400px;margin:0 auto}
+header{text-align:center;padding:1.5rem 0;border-bottom:1px solid #3d2418;margin-bottom:1.5rem}
+h1{font-family:Georgia,serif;font-size:2.6rem;font-weight:300;margin-bottom:.4rem;background:linear-gradient(135deg,#c44536 0%,#e87b35 25%,#e5c15a 50%,#a88b4a 75%,#8b5a2b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1.05}
+.sub{font-family:Georgia,serif;font-style:italic;font-size:.85rem;color:#8a7a5c}
+.kata{font-size:.7rem;letter-spacing:.4em;color:#e5c15a;opacity:.75;text-transform:uppercase;margin-bottom:.5rem}
+.banner{background:linear-gradient(135deg,rgba(196,69,54,.08),rgba(139,90,43,.06));border:1px solid #3d2418;border-left:3px solid #c44536;border-radius:4px;padding:1rem 1.15rem;font-size:.78rem;color:#a89578;margin-bottom:1.2rem;line-height:1.65;font-family:Georgia,serif}
+.banner strong{color:#e8dcc8}
+.banner .hl-r{color:#e87b35}.banner .hl-y{color:#e5c15a}.banner .hl-g{color:#a88b4a}
+.card{background:#231409;border:1px solid #3d2418;border-radius:4px;margin-bottom:1rem;overflow:hidden}
+.card-head{padding:.85rem 1rem;border-bottom:1px solid #3d2418;display:flex;justify-content:space-between;align-items:center;font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:#d4c5a8;font-weight:600;font-family:Georgia,serif}
+.card-head .badge{font-size:.6rem;padding:.15rem .5rem;border:1px solid #8b5a2b;color:#e5c15a;border-radius:2px;letter-spacing:.1em;background:rgba(139,90,43,.15)}
+.card-body{padding:1rem}
+textarea,input[type=text],input[type=number]{width:100%;background:#150c06;border:1px solid #3d2418;border-radius:4px;padding:.7rem .85rem;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:.78rem;color:#e8dcc8;outline:none}
+textarea:focus,input:focus{border-color:#c44536;box-shadow:0 0 0 3px rgba(196,69,54,.15)}
+textarea{min-height:80px;resize:vertical;line-height:1.55}
+.btn{width:100%;padding:.75rem;border-radius:4px;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;border:1px solid;transition:all .15s;font-family:Georgia,serif}
+.btn-amber{background:linear-gradient(135deg,rgba(232,123,53,.18),rgba(229,193,90,.1));border-color:#8b5a2b;color:#e5c15a}
+.btn-amber:hover:not(:disabled){background:rgba(232,123,53,.28)}
+.btn-amber:disabled{opacity:.3;cursor:not-allowed}
+.btn-red{background:transparent;border-color:#7f1d1d;color:#f87171;display:none}
+.btn-red.visible{display:block}
+.btn-slate{background:transparent;border-color:#3d2418;color:#a89578;font-size:.66rem;padding:.5rem;font-family:-apple-system,sans-serif}
+.btn-slate:hover{color:#e87b35;border-color:#8b5a2b}
+.btn-mega{background:linear-gradient(135deg,#c44536,#8b5a2b,#e5c15a);border:none;color:#1a0f0a;padding:1rem;font-size:.85rem;letter-spacing:.18em;border-radius:5px;box-shadow:0 4px 20px rgba(196,69,54,.3);font-family:Georgia,serif;font-weight:700}
+.btn-mega:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 28px rgba(196,69,54,.5)}
+.btn-mega:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;gap:.5rem;margin-top:.6rem;flex-wrap:wrap}
+.row .btn{width:auto;flex:1;min-width:100px}
+.status{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:#150c06;border:1px solid #3d2418;border-radius:4px;font-size:.72rem;color:#8a7a5c;margin-top:.5rem}
+.status.ok{background:rgba(16,185,129,.08);border-color:#065f46;color:#34d399}
+.status.err{background:rgba(196,69,54,.1);border-color:#7f1d1d;color:#f87171}
+.status.warn{background:rgba(229,193,90,.08);border-color:#8b5a2b;color:#e5c15a}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#4a3828;flex-shrink:0}
+.status.ok .dot{background:#10b981;box-shadow:0 0 6px #10b981}
+.status.err .dot{background:#c44536}
+.status.warn .dot{background:#e5c15a}
+.hint{font-size:.68rem;color:#8a7a5c;margin-top:.4rem;font-family:Georgia,serif;font-style:italic}
+.hint a{color:#e87b35;text-decoration:none;border-bottom:1px dotted #8b5a2b}
+.phase{background:#231409;border:1px solid #3d2418;border-left:2px solid #c44536;border-radius:4px;padding:.75rem 1rem;margin-bottom:1rem;display:none}
+.phase.visible{display:block}
+.phase-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;font-size:.72rem;font-family:ui-monospace,monospace;color:#a89578}
+.progress-bar{height:6px;background:#150c06;border-radius:3px;overflow:hidden;margin-top:.7rem}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#c44536,#e87b35,#e5c15a);width:0%;transition:width .3s;border-radius:3px}
+.progress-bar .fill.done{background:linear-gradient(90deg,#10b981,#34d399)}
+.batch-info{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.7rem;font-family:ui-monospace,monospace;color:#8a7a5c;margin-top:.6rem;padding-top:.6rem;border-top:1px solid #3d2418}
+.batch-info strong{color:#e5c15a}
+
+/* ACTUALITÉ SECTIONS */
+.news-section{background:#231409;border:1px solid #3d2418;border-left:3px solid #c44536;border-radius:5px;margin-bottom:1.5rem;overflow:hidden}
+.news-header{padding:1rem 1.2rem;background:linear-gradient(135deg,rgba(196,69,54,.08),rgba(139,90,43,.04));border-bottom:1px solid #3d2418}
+.news-num{font-family:ui-monospace,monospace;font-size:.6rem;color:#8b5a2b;letter-spacing:.15em;font-weight:700}
+.news-title{font-family:Georgia,serif;font-size:1.15rem;color:#e5c15a;line-height:1.35;margin:.3rem 0 .6rem;font-style:italic}
+.news-source{font-size:.66rem;color:#8a7a5c;font-family:ui-monospace,monospace}
+.news-5w{display:grid;grid-template-columns:1fr;gap:.4rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid #3d2418}
+@media(min-width:640px){.news-5w{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.news-5w{grid-template-columns:repeat(5,1fr)}}
+.w5-item{background:#150c06;border:1px solid #3d2418;border-radius:4px;padding:.5rem .7rem}
+.w5-item .w5-key{font-size:.55rem;text-transform:uppercase;letter-spacing:.15em;color:#e87b35;font-weight:700;font-family:ui-monospace,monospace;margin-bottom:.2rem}
+.w5-item .w5-val{font-size:.72rem;color:#d4c5a8;font-family:Georgia,serif;line-height:1.4}
+
+.paintings-grid{display:grid;grid-template-columns:1fr;gap:1rem;padding:1rem}
+@media(min-width:640px){.paintings-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1024px){.paintings-grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+
+.painting{background:#150c06;border:1px solid #3d2418;border-radius:5px;overflow:hidden;display:flex;flex-direction:column}
+.painting-img{aspect-ratio:9/16;background:#0a0603;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.painting-img img{width:100%;height:100%;object-fit:cover;display:block}
+.painting-img .load{width:100%;height:100%;display:flex;flex-direction:column;gap:.5rem;align-items:center;justify-content:center;color:#4a3828;font-size:.72rem;font-family:ui-monospace,monospace;position:relative;overflow:hidden}
+.painting-img .load::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(196,69,54,.1) 50%,transparent 70%);animation:shim 1.8s linear infinite}
+@keyframes shim{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.painting-img .err{width:100%;height:100%;background:rgba(196,69,54,.1);display:flex;align-items:center;justify-content:center;color:#f87171;font-size:.7rem;text-align:center;padding:.6rem;flex-direction:column;gap:.4rem}
+.painting-img .err small{color:#a89578;font-size:.6rem}
+.painting-scene-badge{position:absolute;top:.4rem;left:.4rem;background:rgba(196,69,54,.9);color:#fff;font-size:.55rem;font-weight:700;letter-spacing:.1em;padding:.2rem .5rem;border-radius:2px;font-family:ui-monospace,monospace;z-index:2;text-transform:uppercase}
+.painting-num{position:absolute;top:.4rem;right:.4rem;background:rgba(0,0,0,.7);color:#e5c15a;font-size:.55rem;font-family:ui-monospace,monospace;padding:.2rem .5rem;border-radius:2px;z-index:2;letter-spacing:.08em}
+
+/* OVERLAY 5W AU BAS DE L'IMAGE */
+.painting-caption{position:absolute;left:0;right:0;bottom:0;z-index:3;background:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.85) 60%,rgba(0,0,0,.4) 85%,transparent 100%);padding:1.6rem .8rem .6rem;color:#fff;font-family:Georgia,serif;pointer-events:none}
+.cap-title{font-size:.82rem;font-weight:700;color:#ffd97a;line-height:1.25;margin-bottom:.35rem;letter-spacing:.01em}
+.cap-5w{display:flex;flex-direction:column;gap:.1rem;font-family:-apple-system,sans-serif}
+.cap-line{font-size:.6rem;color:#f0e8d8;line-height:1.35;display:flex;gap:.35rem;align-items:baseline}
+.cap-line .cap-k{font-family:ui-monospace,monospace;font-size:.5rem;letter-spacing:.14em;color:#ffb26b;font-weight:700;flex-shrink:0;min-width:1.4rem}
+.cap-line .cap-v{flex:1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+
+.painting-meta{padding:.65rem .8rem;border-top:1px solid #3d2418;flex:1;display:flex;flex-direction:column;gap:.4rem}
+.painting-scene-title{font-family:Georgia,serif;font-size:.82rem;color:#e5c15a;font-style:italic;line-height:1.3}
+.painting-prompt{background:#0a0603;border:1px solid #3d2418;border-radius:4px;padding:.5rem;position:relative;margin-top:auto}
+.painting-prompt .plabel{font-size:.55rem;text-transform:uppercase;letter-spacing:.12em;color:#8a7a5c;font-family:ui-monospace,monospace;margin-bottom:.3rem}
+.painting-prompt .ptext{font-size:.6rem;color:#a89578;font-family:ui-monospace,monospace;line-height:1.45;max-height:110px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;padding-right:3.5rem}
+.painting-prompt .pcopy{position:absolute;top:.4rem;right:.4rem;font-size:.55rem;padding:.15rem .4rem;border:1px solid #3d2418;border-radius:2px;background:transparent;color:#8a7a5c;cursor:pointer;font-family:-apple-system,sans-serif}
+.painting-prompt .pcopy:hover{color:#e5c15a;border-color:#8b5a2b}
+.painting-video{background:#150c06;border:1px solid #3d2418;border-left:2px solid #8b5a2b;border-radius:4px;padding:.5rem;position:relative;margin-top:.4rem}
+.painting-video .plabel{color:#e5c15a}
+.painting-video .ptext{font-size:.6rem;color:#a89578;font-family:ui-monospace,monospace;line-height:1.45;max-height:90px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;padding-right:3.5rem}
+.painting-video .pcopy{position:absolute;top:.4rem;right:.4rem;font-size:.55rem;padding:.15rem .4rem;border:1px solid #3d2418;border-radius:2px;background:transparent;color:#8a7a5c;cursor:pointer;font-family:-apple-system,sans-serif}
+.painting-video .pcopy:hover{color:#e5c15a;border-color:#8b5a2b}
+
+/* CONSOLE */
+.panel{position:fixed;bottom:0;left:0;right:0;z-index:40}
+.handle{background:#231409;border-top:2px solid #8b5a2b;padding:.55rem 1rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;gap:.5rem}
+.handle .toggle{font-family:ui-monospace,monospace;font-size:.72rem;color:#e5c15a;letter-spacing:.1em;flex-shrink:0}
+.handle .latest{font-size:.72rem;color:#a89578;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left;padding-left:.5rem}
+.handle button{font-size:.6rem;padding:.2rem .5rem;border:1px solid #3d2418;border-radius:3px;background:transparent;color:#8a7a5c;cursor:pointer;font-family:-apple-system,sans-serif}
+.handle button:hover{color:#e5c15a;border-color:#8b5a2b}
+.panel-content{background:#150c06;border-top:1px solid #3d2418;max-height:55vh;overflow-y:auto}
+.panel-content.hidden{display:none}
+.human-log{max-height:120px;overflow-y:auto;padding:.6rem 1rem;border-bottom:1px solid #3d2418;font-family:ui-monospace,monospace;font-size:.7rem}
+.human-log>div{margin-bottom:.2rem}
+.human-log .t{color:#4a3828}
+.human-log .m{color:#a88b4a}
+.debug-log{max-height:260px;overflow-y:auto;padding:.6rem 1rem;font-family:ui-monospace,monospace;font-size:.66rem;line-height:1.5}
+.debug-log>div{margin-bottom:.15rem;word-break:break-word}
+.debug-log .t{color:#4a3828}
+.debug-log .info{color:#a89578}
+.debug-log .ok{color:#a88b4a}
+.debug-log .warn{color:#e5c15a}
+.debug-log .err{color:#f87171}
+.debug-log .api{color:#e87b35}
+.debug-log .raw{color:#c44536;background:#0a0603;padding:.3rem .5rem;border-radius:3px;display:block;margin:.2rem 0;white-space:pre-wrap;font-size:.62rem;line-height:1.45;max-height:180px;overflow-y:auto}
+
+.toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-120px);background:#231409;border:1px solid #3d2418;border-left:3px solid #e5c15a;border-radius:4px;padding:.75rem 1.2rem;font-size:.8rem;z-index:1000;opacity:0;transition:transform .3s,opacity .3s;max-width:90vw;text-align:center;font-family:Georgia,serif}
+.toast.visible{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-left-color:#10b981}
+.toast.error{border-left-color:#c44536}
+.toast.warn{border-left-color:#e5c15a}
+.status-bar{position:fixed;bottom:60px;left:0;right:0;background:#231409;border-top:1px solid #3d2418;padding:.5rem 1rem;font-size:.7rem;font-family:ui-monospace,monospace;color:#e8dcc8;display:flex;align-items:center;gap:.5rem;transform:translateY(100%);transition:transform .3s;z-index:30}
+.status-bar.visible{transform:translateY(0)}
+.status-bar .spinner{width:12px;height:12px;border:2px solid rgba(196,69,54,.2);border-top-color:#c44536;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#150c06}
+::-webkit-scrollbar-thumb{background:#4a3828;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#8b5a2b}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="kata">✦ Schiele Journal · Actualité en 4 tableaux ✦</div>
+<h1>Schiele Journal</h1>
+<p class="sub">Chaque actualité française racontée en quatre tableaux viennois · texte des 5W gravé dans l'image</p>
+</header>
+
+<div class="banner">
+<strong>Principe :</strong> collez vos clés API Agnes, choisissez un sujet d'actualité (ou laissez par défaut « actualité France »). Le journal <strong class="hl-r">récupère les dernières nouvelles</strong>, puis pour <strong class="hl-y">chaque actualité</strong> l'IA compose <strong class="hl-g">quatre tableaux Egon Schiele</strong> qui en illustrent quatre angles différents. Chaque image porte en bas un <strong>bandeau gravé avec le titre + les 5W (Qui, Quoi, Quand, Où, Pourquoi)</strong>. Aucune image de référence n'est nécessaire.
+</div>
+
+<!-- CLÉS API -->
+<section class="card">
+<div class="card-head"><span>🔑 Clés API Agnes</span><span class="badge" id="keyBadge">0 validée</span></div>
+<div class="card-body">
+<textarea id="keysInput" placeholder="Collez vos clés API ici, une par ligne :&#10;sk-xxxxxxxxxxxx&#10;sk-yyyyyyyyyyyy" autocomplete="off" spellcheck="false"></textarea>
+<div class="row">
+<button class="btn btn-amber" id="validateBtn">🔐 Valider et enregistrer</button>
+<button class="btn btn-slate" id="clearBtn" style="width:auto;min-width:80px;">Effacer</button>
+</div>
+<div class="status" id="keyStatus"><span class="dot"></span><span id="keyStatusText">Aucune clé enregistrée</span></div>
+<div class="hint">Clé sur platform.agnes-ai.com · rotation auto · paceur 3.4s/clé · retry ×6 sur 429/502/503/504.</div>
+</div>
+</section>
+
+<!-- SUJET -->
+<section class="card">
+<div class="card-head"><span>📰 Sujet d'actualité</span><span class="badge" id="topicBadge">actualité France</span></div>
+<div class="card-body">
+<input type="text" id="topicInput" placeholder="ex : climat, élections, économie, santé… (laissez vide pour actualité France)" autocomplete="off">
+<div class="row" style="align-items:flex-end;">
+<div style="flex:0 0 140px;">
+<label style="display:block;font-size:.6rem;color:#8a7a5c;text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,monospace;margin-bottom:.3rem;">Nombre d'actualités</label>
+<input type="number" id="newsCount" value="3" min="1" max="8">
+</div>
+<button class="btn btn-mega" id="launchBtn" style="flex:2;">✦ Lancer le journal</button>
+</div>
+<div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+<div class="batch-info">
+<span>Actualités <strong id="newsProgress">0 / 0</strong></span>
+<span>Tableaux <strong id="paintProgress">0 / 0</strong></span>
+<span id="rpmInfo"></span>
+</div>
+</div>
+</section>
+
+<button class="btn btn-red" id="stopBtn">⏹ Arrêter</button>
+
+<div class="phase" id="phaseBar">
+<div class="phase-info"><span id="phaseDetail">En attente</span><span id="phaseEta"></span></div>
+</div>
+
+<!-- RÉSULTATS -->
+<div id="resultsHeader" class="hidden" style="margin:1.5rem 0 .8rem;">
+<div style="font-family:Georgia,serif;font-size:1.15rem;letter-spacing:.12em;text-transform:uppercase;color:#e5c15a;">✦ Le Journal en tableaux</div>
+</div>
+<div id="newsGrid"></div>
+
+</div>
+
+<!-- CONSOLE -->
+<div class="panel">
+<div class="handle" id="panelHandle">
+<span class="toggle" id="panelToggle">▼ CONSOLE</span>
+<span class="latest" id="humanLatest">Prêt.</span>
+<button id="copyConsoleBtn">Copier</button>
+<button id="clearConsoleBtn">Effacer</button>
+</div>
+<div class="panel-content hidden" id="panelContent">
+<div class="human-log" id="humanLog"></div>
+<div class="debug-log" id="debugLog"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText">Message</span></div>
+<div class="status-bar" id="statusBar"><div class="spinner"></div><span id="statusText">Préparation…</span></div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const API_BASE = 'https://apihub.agnes-ai.com/v1';
+const NEWS_API = 'https://freenewsapi.ai/v1/search';
+const MODEL_TEXT = 'agnes-2.5-flash';
+const MODEL_IMAGE = 'agnes-image-2.1-flash';
+const IMAGE_SIZE = '1024x1792';
+const CONCURRENCY_PER_KEY = 1;
+const DELAY_PER_KEY_MS = 3400;
+const KEYS_STORAGE = 'sj_keys_v1';
+const TOPIC_STORAGE = 'sj_topic_v1';
+const DEBUG_MAX = 400;
+const MAX_ATTEMPTS = 6;
+const PAINTINGS_PER_NEWS = 4;
+
+// ═══════════════════════════════════════════════════════════════
+// SCHIELE STYLE BASE
+// ═══════════════════════════════════════════════════════════════
+const SCHIELE_STYLE = [
+  'Egon Schiele 1910s Viennese Expressionism painting',
+  'raw black ink contour lines, unpolished and visible',
+  'angular gaunt anatomy, bones visible, elongated bony hands',
+  'emaciated and distorted human figures',
+  'muted watercolor and gouache on visible aged paper',
+  'dusty ochre, brown-red shadows, pale flesh tones, occasional carmine red accent',
+  'unsettling intimate atmosphere, unsettling direct stare',
+  'hand-painted artwork with visible brush strokes and paper grain',
+  'NOT a photograph, NOT 3D, NOT CGI, NOT digital illustration, NOT photorealistic'
+].join(', ');
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+const state = {
+  apiKeys: [],
+  news: [],
+  articles: [],   // [{ news, fiveW, title, scenes:[{titre, prompt, videoPrompt, url, status, error}] }]
+  queue: [],
+  isRunning: false,
+  stopRequested: false,
+  completed: 0,
+  total: 0,
+  newsDone: 0,
+  totalNews: 0,
+  keyIndex: 0,
+  humanLog: [],
+  debugLog: [],
+  lastRawResponse: ''
+};
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowTime = () => new Date().toLocaleTimeString('fr-FR', { hour12: false });
+const fmtEta = s => { if (s < 0 || !isFinite(s)) return ''; return s < 60 ? Math.round(s) + 's' : Math.floor(s / 60) + 'm ' + Math.round(s % 60) + 's'; };
+const sanitize = t => String(t == null ? '' : t).replace(/[\u2018\u2019\u201B\u2032\u02BC]/g, "'").replace(/[\u201C\u201D\u201F\u2033]/g, '"').replace(/\u2013|\u2014/g, '-').replace(/\u2026/g, '...').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\u00A0|\u202F/g, ' ');
+const trunc = (t, n) => { if (!t) return ''; const s = String(t).replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1) + '…'; };
+const cleanTitle = raw => { if (!raw) return ''; let t = String(raw); t = t.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/&nbsp;/g,' '); t = t.replace(/\s+-\s+[^\-]{2,60}$/,''); t = t.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2013|\u2014/g,'-').replace(/\u2026/g,'...').replace(/\s+/g,' ').trim(); return t; };
+
+function human(msg) {
+  state.humanLog.push({ t: nowTime(), m: msg });
+  if (state.humanLog.length > 80) state.humanLog.shift();
+  const el = $('humanLatest'); if (el) el.textContent = msg;
+  renderHuman();
+}
+function renderHuman() {
+  const el = $('humanLog'); if (!el) return;
+  el.innerHTML = state.humanLog.slice(-30).map(e => '<div><span class="t">' + e.t + '</span> <span class="m">' + esc(e.m) + '</span></div>').join('');
+  el.scrollTop = el.scrollHeight;
+}
+function debug(msg, level = 'info', raw) {
+  state.debugLog.push({ t: nowTime(), m: msg, c: level, raw: raw });
+  if (state.debugLog.length > DEBUG_MAX) state.debugLog.shift();
+  renderDebug();
+}
+function renderDebug() {
+  const el = $('debugLog'); if (!el) return;
+  el.innerHTML = state.debugLog.slice(-200).map(e => {
+    let html = '<div><span class="t">' + e.t + '</span> <span class="' + e.c + '">' + esc(e.m) + '</span>';
+    if (e.raw) html += '<span class="raw">' + esc(String(e.raw).slice(0, 1500)) + '</span>';
+    html += '</div>';
+    return html;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function toast(msg, type = 'success', dur = 2500) {
+  const t = $('toast');
+  t.className = 'toast ' + type + ' visible';
+  $('toastText').textContent = msg;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.className = 'toast ' + type; }, dur);
+}
+function setStatus(txt) {
+  const b = $('statusBar');
+  if (txt) { b.classList.add('visible'); $('statusText').textContent = txt; }
+  else b.classList.remove('visible');
+}
+function setPhase(detail, eta) {
+  const p = $('phaseBar');
+  p.classList.add('visible');
+  if (detail !== undefined) $('phaseDetail').textContent = detail;
+  if (eta !== undefined) $('phaseEta').textContent = eta;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════════
+const _mem = {};
+let _lsOk = false, _ssOk = false;
+try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); _lsOk = true; } catch (e) {}
+try { sessionStorage.setItem('__t', '1'); sessionStorage.removeItem('__t'); _ssOk = true; } catch (e) {}
+function storageGet(k) {
+  if (_lsOk) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} }
+  if (_ssOk) { try { const v = sessionStorage.getItem(k); if (v !== null) return v; } catch (e) {} }
+  return Object.prototype.hasOwnProperty.call(_mem, k) ? _mem[k] : null;
+}
+function storageSet(k, v) {
+  _mem[k] = String(v);
+  if (_lsOk) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (_ssOk) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+}
+function storageDel(k) {
+  delete _mem[k];
+  if (_lsOk) { try { localStorage.removeItem(k); } catch (e) {} }
+  if (_ssOk) { try { sessionStorage.removeItem(k); } catch (e) {} }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLÉS API
+// ═══════════════════════════════════════════════════════════════
+function isValidKey(k) { return typeof k === 'string' && k.startsWith('sk-') && k.length >= 15 && k.length <= 200; }
+async function quickPing(key) {
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(API_BASE + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: MODEL_TEXT, messages: [{ role: 'user', content: 'ok' }], max_tokens: 1 }),
+      signal: controller.signal
+    });
+    clearTimeout(tid);
+    return res.status !== 401 && res.status !== 403;
+  } catch (e) { return null; }
+}
+async function validateAndSaveKeys() {
+  const raw = $('keysInput').value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  if (raw.length === 0) { toast('Aucune clé à valider', 'error'); return; }
+  $('validateBtn').disabled = true;
+  $('validateBtn').textContent = '⏳ Validation…';
+  human('🔐 Validation de ' + raw.length + ' clé(s)…');
+  const valid = [];
+  for (let i = 0; i < raw.length; i++) {
+    const k = raw[i];
+    if (!isValidKey(k)) { debug('Clé ' + (i + 1) + ' : format invalide', 'err'); continue; }
+    const ping = await quickPing(k);
+    if (ping === false) { debug('Clé ' + (i + 1) + ' : refusée', 'err'); continue; }
+    valid.push(k);
+    debug('Clé ' + (i + 1) + ' : OK', 'ok');
+  }
+  state.apiKeys = valid;
+  storageSet(KEYS_STORAGE, JSON.stringify(valid));
+  const st = $('keyStatus');
+  if (valid.length > 0) {
+    st.className = 'status ok';
+    $('keyStatusText').textContent = valid.length + ' clé(s) enregistrée(s) · RPM ≈ ' + (valid.length * 12) + '/min';
+    $('rpmInfo').textContent = 'RPM cap ≈ ' + (valid.length * 12);
+  } else {
+    st.className = 'status err';
+    $('keyStatusText').textContent = 'Aucune clé valide';
+  }
+  $('validateBtn').disabled = false;
+  $('validateBtn').textContent = '🔐 Valider et enregistrer';
+  $('keyBadge').textContent = valid.length + ' validée' + (valid.length > 1 ? 's' : '');
+  updateLaunchBtn();
+  toast(valid.length + ' clé(s) enregistrée(s)', valid.length > 0 ? 'success' : 'error', 3000);
+}
+function getKey() {
+  if (state.apiKeys.length === 0) return '';
+  const k = state.apiKeys[state.keyIndex % state.apiKeys.length];
+  state.keyIndex++;
+  return k;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// JSON ROBUSTE
+// ═══════════════════════════════════════════════════════════════
+function extractBalanced(text, o, c) {
+  const start = text.indexOf(o);
+  if (start < 0) return null;
+  let depth = 0, inStr = false, escNext = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escNext) { escNext = false; continue; }
+    if (ch === '\\') { escNext = true; continue; }
+    if (ch === '"') { inStr = !inStr; continue; }
+    if (inStr) continue;
+    if (ch === o) depth++;
+    else if (ch === c) { depth--; if (depth === 0) return text.slice(start, i + 1); }
+  }
+  return null;
+}
+function repairJson(text) {
+  if (!text) return null;
+  let c = String(text).trim();
+  const fm = c.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fm) c = fm[1].trim();
+  const fb = c.indexOf('{'); if (fb < 0) return null;
+  c = c.slice(fb);
+  const lb = c.lastIndexOf('}'); if (lb > 0) c = c.slice(0, lb + 1);
+  let out = '', inS = false, esc2 = false;
+  for (let i = 0; i < c.length; i++) {
+    const ch = c[i];
+    if (esc2) { if ('"\\/bfnrtu'.includes(ch)) out += '\\' + ch; else out += ch; esc2 = false; continue; }
+    if (ch === '\\') { esc2 = true; continue; }
+    if (ch === '"') { inS = !inS; out += ch; continue; }
+    if (inS) {
+      if (ch === '\n') out += '\\n';
+      else if (ch === '\r') out += '\\r';
+      else if (ch === '\t') out += '\\t';
+      else if (ch.charCodeAt(0) < 32) out += '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0');
+      else out += ch;
+      continue;
+    }
+    out += ch;
+  }
+  if (esc2) out += '\\';
+  if (inS) out += '"';
+  return out.replace(/,\s*([}\]])/g, '$1');
+}
+function tryParseJson(text) {
+  if (!text) return null;
+  const raw = String(text);
+  const objText = extractBalanced(raw, '{', '}');
+  if (objText) {
+    try { return JSON.parse(objText); } catch (e) {}
+    const rep = repairJson(objText);
+    if (rep) { try { return JSON.parse(rep); } catch (e) {} }
+  }
+  const rep2 = repairJson(raw);
+  if (rep2) { try { return JSON.parse(rep2); } catch (e) {} }
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// API CHAT
+// ═══════════════════════════════════════════════════════════════
+async function apiChat(system, user, label, maxTokens, temp) {
+  const key = getKey();
+  if (!key) throw new Error('Aucune clé API');
+  const controller = new AbortController();
+  const tid = setTimeout(() => controller.abort(), 90000);
+  try {
+    const res = await fetch(API_BASE + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: MODEL_TEXT,
+        messages: [
+          { role: 'system', content: sanitize(system) },
+          { role: 'user', content: sanitize(user) }
+        ],
+        temperature: temp !== undefined ? temp : 0.5,
+        max_tokens: maxTokens || 2600
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(tid);
+    debug('CHAT ' + label + ' HTTP ' + res.status, res.ok ? 'ok' : 'err');
+    if (!res.ok) { const t = await res.text(); throw new Error('HTTP ' + res.status + ' ' + t.slice(0, 120)); }
+    const d = await res.json();
+    const ch = d.choices && d.choices[0];
+    return (ch && ch.message && (ch.message.content || ch.message.reasoning_content)) || null;
+  } catch (e) {
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// API IMAGE — texte-vers-image pur
+// ═══════════════════════════════════════════════════════════════
+async function apiImage(prompt) {
+  const key = getKey();
+  if (!key) throw new Error('Aucune clé API');
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    if (state.stopRequested) throw new Error('Arrêt');
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 90000);
+    try {
+      const body = {
+        model: MODEL_IMAGE,
+        prompt: sanitize(prompt),
+        n: 1,
+        size: IMAGE_SIZE,
+        extra_body: { response_format: 'url' }
+      };
+      const res = await fetch(API_BASE + '/images/generations', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      clearTimeout(tid);
+      debug('IMG HTTP ' + res.status + ' · essai ' + (attempt + 1) + '/' + MAX_ATTEMPTS, res.ok ? 'ok' : 'warn');
+      if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+        const wait = Math.min(60, 6 + attempt * 6);
+        await sleep(wait * 1000);
+        continue;
+      }
+      if (!res.ok) {
+        const t = await res.text().catch(() => '');
+        if (attempt < MAX_ATTEMPTS - 1 && res.status < 500 && res.status !== 400) {
+          await sleep(3000 + attempt * 2000);
+          continue;
+        }
+        throw new Error('HTTP ' + res.status + ' ' + t.slice(0, 100));
+      }
+      const d = await res.json();
+      const item = d.data && d.data[0];
+      if (item && item.url) return item.url;
+      if (item && item.b64_json) return 'data:image/png;base64,' + item.b64_json;
+      throw new Error('Réponse sans image');
+    } catch (e) {
+      clearTimeout(tid);
+      if (e.message === 'Arrêt' || state.stopRequested) throw new Error('Arrêt');
+      const isAbort = e.name === 'AbortError';
+      if (attempt < MAX_ATTEMPTS - 1) { await sleep(isAbort ? 5000 : 3000); continue; }
+      throw new Error(isAbort ? 'Timeout' : e.message);
+    }
+  }
+  throw new Error('Échec après ' + MAX_ATTEMPTS + ' tentatives');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NEWS
+// ═══════════════════════════════════════════════════════════════
+async function fetchNews(q, size) {
+  const p = new URLSearchParams();
+  p.set('q', q);
+  p.set('lang', 'fr');
+  p.set('country', 'FR');
+  p.set('date', '7d');
+  p.set('sort', 'relevance');
+  p.set('size', String(size));
+  const url = NEWS_API + '?' + p;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const d = await res.json();
+  return (d.results || []).map(it => ({
+    title: cleanTitle(it.title || ''),
+    description: cleanTitle(it.description || ''),
+    body: it.full_text ? String(it.full_text).replace(/\s+/g, ' ') : '',
+    source: it.sitename || it.host || '',
+    pubDate: it.published_at || '',
+    link: it.url || ''
+  })).filter(a => a.title && a.title.length > 10);
+}
+async function collectNews(topic) {
+  human('📰 Collecte des actualités…');
+  const all = [], seen = new Set();
+  const push = r => r.forEach(a => { const k = a.link || a.title; if (!seen.has(k)) { seen.add(k); all.push(a); } });
+  try { push(await fetchNews(topic, 30)); debug('NEWS 1 · ' + all.length + ' articles', 'ok'); } catch (e) { debug('NEWS 1 échec : ' + e.message, 'warn'); }
+  if (all.length < 12) {
+    try { push(await fetchNews(topic + ' actualité', 20)); debug('NEWS 2 · ' + all.length + ' au total', 'ok'); } catch (e) { debug('NEWS 2 échec : ' + e.message, 'warn'); }
+  }
+  all.sort((a, b) => (b.pubDate ? new Date(b.pubDate) : 0) - (a.pubDate ? new Date(a.pubDate) : 0));
+  human('📰 ' + all.length + ' article(s) collecté(s)');
+  return all;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LLM — ANALYSE 5W + 4 SCÈNES SCHIELE
+// ═══════════════════════════════════════════════════════════════
+const SYS_ANALYST = [
+  'Tu es à la fois un analyste éditorial (JT français) ET un peintre viennois nourri par l\'œuvre d\'Egon Schiele.',
+  'Tu reçois UN article d\'actualité française (titre + description + extrait).',
+  'Tu produis STRICTEMENT un seul objet JSON valide, sans markdown, sans code fence, sans commentaire.',
+  '',
+  'RÈGLES ABSOLUES :',
+  '- Tout le texte des 5W est en FRANÇAIS, factuel et neutre.',
+  '- Les descriptions de tableaux sont en ANGLAIS (elles partent vers un générateur d\'images).',
+  '- Aucune prise de position politique, aucun jugement moral.',
+  '- N\'invente AUCUN fait : reste strictement fidèle à l\'article.',
+  '',
+  'LES 5W EN FRANÇAIS :',
+  '- qui : les personnes ou entités concernées, 5-10 mots maximum.',
+  '- quoi : le fait principal, 5-12 mots maximum.',
+  '- quand : la date ou période, 3-8 mots maximum.',
+  '- ou : le lieu, 3-10 mots maximum.',
+  '- pourquoi : la cause ou l\'enjeu, 6-14 mots maximum.',
+  '',
+  'LES 4 TABLEAUX ÉGON SCHIELE (en anglais) :',
+  'Tu produis 4 scènes qui illustrent l\'actualité sous 4 angles DIFFÉRENTS :',
+  '1. La scène principale : le fait au moment où il se produit.',
+  '2. Les personnes : les acteurs concernés, saisis dans une pose caractéristique.',
+  '3. Le lieu : l\'environnement où cela se passe (sans visage au premier plan).',
+  '4. La conséquence : l\'émotion ou l\'après, une image plus symbolique.',
+  '',
+  'Chaque scène doit :',
+  '- être une peinture d\'Egon Schiele 1910s (lignes d\'encre brute, anatomie anguleuse, aquarelle et gouache muted sur papier vieilli).',
+  '- décrire UNE composition verticale 9:16 en 45-70 mots, concrète et visuelle.',
+  '- être sans texte à l\'intérieur de l\'image (le texte des 5W est ajouté par-dessus par le site).',
+  '- rester sobre, humaine, pas de caricature.',
+  '',
+  'FORMAT DE SORTIE :',
+  '{',
+  '  "titre_court": "titre français reformulé, max 10 mots",',
+  '  "qui": "...",',
+  '  "quoi": "...",',
+  '  "quand": "...",',
+  '  "ou": "...",',
+  '  "pourquoi": "...",',
+  '  "scenes": [',
+  '    { "titre": "titre français court de la scène", "description_en": "english Schiele painting description 45-70 words" },',
+  '    { "titre": "...", "description_en": "..." },',
+  '    { "titre": "...", "description_en": "..." },',
+  '    { "titre": "...", "description_en": "..." }',
+  '  ]',
+  '}'
+].join('\n');
+
+async function analyzeNews(article) {
+  const excerpt = (article.body || article.description || '').slice(0, 800);
+  const usr = [
+    'ARTICLE À ANALYSER :',
+    'Titre : ' + article.title,
+    'Source : ' + article.source,
+    'Date : ' + (article.pubDate || 'inconnue'),
+    'Extrait : ' + excerpt,
+    '',
+    'Produis maintenant l\'objet JSON demandé. Rien d\'autre. Commence par { et termine par }.'
+  ].join('\n');
+  const raw = await apiChat(SYS_ANALYST, usr, 'Analyse news', 2600, 0.5);
+  state.lastRawResponse = raw || '';
+  if (!raw) throw new Error('Réponse vide du modèle');
+  const p = tryParseJson(raw);
+  if (!p) {
+    debug('Parsing JSON analyse news impossible', 'err', raw.slice(0, 800));
+    throw new Error('Analyse news : JSON invalide');
+  }
+  // Normaliser
+  const scenes = Array.isArray(p.scenes) ? p.scenes.slice(0, PAINTINGS_PER_NEWS).map((s, i) => ({
+    titre: String(s.titre || ('Tableau ' + (i + 1))).trim().slice(0, 60),
+    description_en: String(s.description_en || s.description || s.prompt || '').trim()
+  })).filter(s => s.description_en.length > 30) : [];
+  while (scenes.length < PAINTINGS_PER_NEWS) {
+    scenes.push({
+      titre: 'Tableau ' + (scenes.length + 1),
+      description_en: 'A vertical hand-painted watercolor scene evoking ' + (p.titre_court || article.title) + ', angular figures in the manner of Egon Schiele 1910s, muted ochre and carmine palette, aged paper.'
+    });
+  }
+  return {
+    titre_court: String(p.titre_court || article.title).trim().slice(0, 120),
+    qui: String(p.qui || '').trim().slice(0, 120),
+    quoi: String(p.quoi || '').trim().slice(0, 160),
+    quand: String(p.quand || '').trim().slice(0, 80),
+    ou: String(p.ou || '').trim().slice(0, 120),
+    pourquoi: String(p.pourquoi || '').trim().slice(0, 200),
+    scenes
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROMPT IMAGE SCHIELE
+// ═══════════════════════════════════════════════════════════════
+function buildImagePrompt(sceneDescription) {
+  return [
+    '════════ EGON SCHIELE STYLE — FOLLOW EXACTLY ════════',
+    SCHIELE_STYLE,
+    '════════════════════════════════════════════════════',
+    '',
+    '════════ SCENE TO PAINT ════════',
+    sceneDescription,
+    '════════════════════════════════',
+    '',
+    '════════ COMPOSITION ════════',
+    '- Vertical 9:16 portrait orientation, cinematic framing.',
+    '- Single clear subject or group, centered.',
+    '- Background: aged paper, empty space, subtle architectural suggestion.',
+    '',
+    '════════ ABSOLUTE RULES ════════',
+    '- This is a HAND-PAINTED ARTWORK, NOT a photograph.',
+    '- Visible brushstrokes, ink contour lines, watercolor bleeding, aged paper grain.',
+    '- No text, no watermark, no signature, no caption INSIDE the image.',
+    '- Not photorealistic, not 3D, not CGI, not digital illustration.',
+    '- No modern logos, no brands, no readable signage.',
+    '- Dignified, sober, human — no caricature, no mockery.'
+  ].join('\n');
+}
+
+function buildVideoPrompt(scene) {
+  return 'Animated painting in the manner of Egon Schiele 1910s Viennese Expressionism. Slow subtle camera push on the hand-painted scene: "' + trunc(scene.description_en, 120) + '". Muted watercolor and gouache palette with carmine accents, visible aged paper grain, raw ink lines. Quiet meditative motion, gentle breathing of the figures, no rapid movement. Duration 5 seconds. Vertical 9:16. No music, no text.';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+function paintingCardHTML(painting, idx, newsIdx) {
+  const fiveW = painting.parent5W || {};
+  let imgHtml;
+  if (painting.url && painting.url !== 'error') imgHtml = '<img src="' + painting.url + '" loading="lazy" alt="">';
+  else if (painting.status === 'error' || painting.url === 'error') imgHtml = '<div class="err">✕ Échec<br><small>' + esc(trunc(painting.error || '', 60)) + '</small></div>';
+  else imgHtml = '<div class="load"><span style="font-size:1.4rem">🎨</span>Peinture…</div>';
+
+  // Bandeau 5W en bas de l'image
+  const captionHTML = '<div class="painting-caption">' +
+    '<div class="cap-title">' + esc(fiveW.titre_court || '') + '</div>' +
+    '<div class="cap-5w">' +
+    (fiveW.qui ? '<div class="cap-line"><span class="cap-k">QUI</span><span class="cap-v">' + esc(fiveW.qui) + '</span></div>' : '') +
+    (fiveW.quoi ? '<div class="cap-line"><span class="cap-k">QUOI</span><span class="cap-v">' + esc(fiveW.quoi) + '</span></div>' : '') +
+    (fiveW.quand ? '<div class="cap-line"><span class="cap-k">QUAND</span><span class="cap-v">' + esc(fiveW.quand) + '</span></div>' : '') +
+    (fiveW.ou ? '<div class="cap-line"><span class="cap-k">OÙ</span><span class="cap-v">' + esc(fiveW.ou) + '</span></div>' : '') +
+    (fiveW.pourquoi ? '<div class="cap-line"><span class="cap-k">PKOI</span><span class="cap-v">' + esc(fiveW.pourquoi) + '</span></div>' : '') +
+    '</div>' +
+    '</div>';
+
+  const promptText = painting.fullPrompt || buildImagePrompt(painting.description_en);
+
+  return '<div class="painting" data-uid="' + esc(painting.uid) + '">' +
+    '<div class="painting-img">' +
+    imgHtml +
+    '<span class="painting-scene-badge">' + esc(painting.titre || ('Tableau ' + (idx + 1))) + '</span>' +
+    '<span class="painting-num">' + (idx + 1) + '/' + PAINTINGS_PER_NEWS + '</span>' +
+    captionHTML +
+    '</div>' +
+    '<div class="painting-meta">' +
+    '<div class="painting-scene-title">' + esc(painting.titre || ('Tableau ' + (idx + 1))) + '</div>' +
+    '<div class="painting-prompt">' +
+    '<div class="plabel">📸 Prompt image Schiele</div>' +
+    '<button class="pcopy" data-copy="' + esc(promptText) + '">Copier</button>' +
+    '<div class="ptext">' + esc(promptText) + '</div>' +
+    '</div>' +
+    '<div class="painting-video">' +
+    '<div class="plabel">🎬 Prompt vidéo Google Flow</div>' +
+    '<button class="pcopy" data-copy="' + esc(painting.videoPrompt || buildVideoPrompt(painting)) + '">Copier</button>' +
+    '<div class="ptext">' + esc(painting.videoPrompt || buildVideoPrompt(painting)) + '</div>' +
+    '</div>' +
+    (painting.url && painting.url !== 'error' ? '<a class="popen" href="' + painting.url + '" target="_blank" rel="noopener">Ouvrir l\'image</a>' : '') +
+    '</div>' +
+    '</div>';
+}
+
+function newsSectionHTML(article, idx) {
+  const s = article.fiveW;
+  const source = article.news.source ? (' · ' + article.news.source) : '';
+  const date = article.news.pubDate ? new Date(article.news.pubDate).toLocaleDateString('fr-FR') : '';
+  return '<div class="news-section" data-news-idx="' + idx + '">' +
+    '<div class="news-header">' +
+    '<div class="news-num">ACTUALITÉ #' + (idx + 1) + '</div>' +
+    '<div class="news-title">' + esc(s.titre_court) + '</div>' +
+    '<div class="news-source">' + esc(article.news.title) + source + (date ? ' · ' + date : '') + '</div>' +
+    '<div class="news-5w">' +
+    (s.qui ? '<div class="w5-item"><div class="w5-key">Qui</div><div class="w5-val">' + esc(s.qui) + '</div></div>' : '') +
+    (s.quoi ? '<div class="w5-item"><div class="w5-key">Quoi</div><div class="w5-val">' + esc(s.quoi) + '</div></div>' : '') +
+    (s.quand ? '<div class="w5-item"><div class="w5-key">Quand</div><div class="w5-val">' + esc(s.quand) + '</div></div>' : '') +
+    (s.ou ? '<div class="w5-item"><div class="w5-key">Où</div><div class="w5-val">' + esc(s.ou) + '</div></div>' : '') +
+    (s.pourquoi ? '<div class="w5-item"><div class="w5-key">Pourquoi</div><div class="w5-val">' + esc(s.pourquoi) + '</div></div>' : '') +
+    '</div>' +
+    '</div>' +
+    '<div class="paintings-grid">' +
+    article.scenes.map((p, i) => paintingCardHTML(p, i, idx)).join('') +
+    '</div>' +
+    '</div>';
+}
+
+function attachCopyHandlers() {
+  document.querySelectorAll('[data-copy]').forEach(b => {
+    if (b._wired) return;
+    b._wired = true;
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const ta = document.createElement('textarea');
+      ta.value = b.dataset.copy;
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (er) {}
+      document.body.removeChild(ta);
+      toast(ok ? 'Copié' : 'Copie impossible', ok ? 'success' : 'error', 1500);
+    };
+  });
+}
+
+function renderAll() {
+  const grid = $('newsGrid');
+  grid.innerHTML = state.articles.map((a, i) => newsSectionHTML(a, i)).join('');
+  attachCopyHandlers();
+}
+
+function updatePaintingCard(painting) {
+  const old = document.querySelector('.painting[data-uid="' + painting.uid + '"]');
+  if (!old) return;
+  const newsIdx = parseInt(old.closest('.news-section').dataset.newsIdx, 10);
+  const sceneIdx = painting.parentIndex;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = paintingCardHTML(painting, sceneIdx, newsIdx);
+  old.replaceWith(tmp.firstChild);
+  attachCopyHandlers();
+}
+
+function updateProgressBar() {
+  const total = state.total;
+  const done = state.completed;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const fill = $('progressFill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('done', pct >= 100 && total > 0);
+  $('newsProgress').textContent = state.newsDone + ' / ' + state.totalNews;
+  $('paintProgress').textContent = done + ' / ' + total;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PIPELINE
+// ═══════════════════════════════════════════════════════════════
+function updateLaunchBtn() {
+  const btn = $('launchBtn');
+  btn.disabled = state.apiKeys.length === 0 || state.isRunning;
+  if (state.isRunning) btn.textContent = 'Génération en cours…';
+  else if (state.apiKeys.length === 0) btn.textContent = 'Ajoutez une clé API';
+  else btn.textContent = '✦ Lancer le journal';
+}
+
+async function runJournal() {
+  if (state.isRunning) return;
+  if (state.apiKeys.length === 0) { toast('Ajoutez une clé API', 'error'); return; }
+
+  const topic = ($('topicInput').value || '').trim() || 'actualité France';
+  storageSet(TOPIC_STORAGE, topic);
+  $('topicBadge').textContent = topic;
+
+  const nNews = Math.max(1, Math.min(8, parseInt($('newsCount').value || '3', 10) || 3));
+
+  state.isRunning = true;
+  state.stopRequested = false;
+  state.articles = [];
+  state.queue = [];
+  state.completed = 0;
+  state.newsDone = 0;
+  state.total = 0;
+  state.totalNews = nNews;
+  state.keyIndex = 0;
+  $('newsGrid').innerHTML = '';
+  $('stopBtn').classList.add('visible');
+  $('progressFill').style.width = '0%';
+  updateProgressBar();
+  updateLaunchBtn();
+
+  human('✦ Démarrage du Schiele Journal — sujet « ' + topic + ' » · ' + nNews + ' actualité(s)');
+
+  try {
+    // 1) Collecte des actualités
+    setStatus('Collecte des actualités…');
+    setPhase('📰 Collecte…', '');
+    const all = await collectNews(topic);
+    if (!all.length) throw new Error('Aucune actualité trouvée');
+    state.news = all.slice(0, nNews);
+    debug(state.news.length + ' actualité(s) retenues pour analyse', 'ok');
+
+    // 2) Analyse éditoriale : 5W + 4 scènes pour chaque
+    setStatus('Analyse éditoriale + composition des scènes…');
+    setPhase('🧠 Analyse de ' + state.news.length + ' actualité(s)…', '');
+
+    for (let i = 0; i < state.news.length; i++) {
+      if (state.stopRequested) throw new Error('Arrêt');
+      const article = state.news[i];
+      human('🧠 Analyse #' + (i + 1) + '/' + state.news.length + ' · ' + trunc(article.title, 60));
+      let analysis;
+      try {
+        analysis = await analyzeNews(article);
+      } catch (e) {
+        debug('Analyse échouée pour news ' + (i + 1) + ' : ' + e.message, 'err');
+        // Fallback minimal
+        analysis = {
+          titre_court: article.title.slice(0, 100),
+          qui: 'Non précisé',
+          quoi: article.description ? article.description.slice(0, 120) : article.title,
+          quand: article.pubDate ? new Date(article.pubDate).toLocaleDateString('fr-FR') : 'récent',
+          ou: 'France',
+          pourquoi: 'Contexte à préciser',
+          scenes: [1, 2, 3, 4].map(k => ({
+            titre: 'Tableau ' + k,
+            description_en: 'A vertical hand-painted watercolor scene in Egon Schiele style, angular figures, muted ochre and carmine palette, evoking the news: ' + article.title
+          }))
+        };
+      }
+
+      // Construire les 4 scènes avec prompts image + vidéo
+      const scenes = analysis.scenes.map((s, k) => {
+        const uid = 'p_' + i + '_' + k + '_' + Math.random().toString(36).slice(2, 8);
+        const fullPrompt = buildImagePrompt(s.description_en);
+        return {
+          uid: uid,
+          parentIndex: k,
+          titre: s.titre,
+          description_en: s.description_en,
+          fullPrompt: fullPrompt,
+          videoPrompt: buildVideoPrompt(s),
+          url: null,
+          status: 'pending',
+          error: null
+        };
+      });
+
+      const articleRec = {
+        news: article,
+        fiveW: {
+          titre_court: analysis.titre_court,
+          qui: analysis.qui,
+          quoi: analysis.quoi,
+          quand: analysis.quand,
+          ou: analysis.ou,
+          pourquoi: analysis.pourquoi
+        },
+        scenes: scenes
+      };
+
+      // Attacher le 5W à chaque scène pour le bandeau en bas
+      scenes.forEach(sc => { sc.parent5W = articleRec.fiveW; });
+
+      state.articles.push(articleRec);
+    }
+
+    // Rendu initial (bandeaux déjà visibles, images en cours)
+    renderAll();
+    $('resultsHeader').classList.remove('hidden');
+
+    // Compter total
+    state.total = state.articles.reduce((a, x) => a + x.scenes.length, 0);
+    updateProgressBar();
+    debug('Total à peindre : ' + state.total + ' tableaux Schiele', 'api');
+
+    // 3) Génération des tableaux (parallèle sur les clés)
+    setStatus('Peinture des tableaux Schiele…');
+    setPhase('🎨 Peinture des ' + state.total + ' tableaux…', '~' + fmtEta(state.total * 12 / Math.max(1, state.apiKeys.length)));
+
+    await generateAll();
+
+    human('✦ Journal terminé — ' + state.completed + ' / ' + state.total + ' tableau(x) peint(s)');
+    toast(state.completed + ' tableau(x) peint(s)', 'success', 4000);
+    setPhase('✦ Terminé — ' + state.completed + ' / ' + state.total, '');
+
+  } catch (e) {
+    if (e.message === 'Arrêt' || state.stopRequested) {
+      human('⏹ Arrêté');
+      toast('Interrompu', 'warn');
+    } else {
+      debug('Erreur pipeline : ' + e.message, 'err');
+      human('❌ ' + e.message);
+      toast(e.message, 'error', 4000);
+    }
+  } finally {
+    state.isRunning = false;
+    state.stopRequested = false;
+    $('stopBtn').classList.remove('visible');
+    setStatus(null);
+    updateLaunchBtn();
+    updateProgressBar();
+  }
+}
+
+async function generateAll() {
+  // Construire la file
+  const queue = [];
+  state.articles.forEach(article => {
+    article.scenes.forEach(scene => {
+      queue.push({ article: article, scene: scene });
+    });
+  });
+
+  const nKeys = state.apiKeys.length;
+  const lastStartPerKey = {};
+  let idx = 0;
+
+  async function worker(slot) {
+    while (!state.stopRequested && idx < queue.length) {
+      const myIdx = idx++;
+      const item = queue[myIdx];
+      if (!item) return;
+      const { article, scene } = item;
+      const keySlot = slot % nKeys;
+      const now = Date.now();
+      const wait = Math.max(0, (lastStartPerKey[keySlot] || 0) + DELAY_PER_KEY_MS - now);
+      lastStartPerKey[keySlot] = Date.now() + wait;
+      if (wait > 0) await sleep(wait);
+      if (state.stopRequested) return;
+
+      scene.status = 'generating';
+      updatePaintingCard(scene);
+
+      try {
+        scene.url = await apiImage(scene.fullPrompt);
+        scene.status = 'done';
+        state.completed++;
+        debug('✔ Tableau ' + (scene.parentIndex + 1) + ' · ' + trunc(article.fiveW.titre_court, 40), 'ok');
+        human('🎨 ' + state.completed + '/' + state.total + ' · ' + trunc(article.fiveW.titre_court, 40));
+      } catch (e) {
+        if (e.message === 'Arrêt') { scene.status = 'pending'; return; }
+        scene.status = 'error';
+        scene.error = e.message;
+        scene.url = 'error';
+        state.completed++;
+        debug('✘ Tableau ' + (scene.parentIndex + 1) + ' · ' + e.message, 'err');
+      }
+      updatePaintingCard(scene);
+      updateProgressBar();
+      setPhase('🎨 ' + state.completed + ' / ' + state.total, '~' + fmtEta((state.total - state.completed) * 12 / Math.max(1, nKeys)));
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.max(1, nKeys) }, (_, i) => worker(i)));
+
+  // Marquer les news terminées
+  state.newsDone = state.totalNews;
+  updateProgressBar();
+}
+
+function stopGeneration() {
+  if (!state.isRunning) return;
+  state.stopRequested = true;
+  human('⏹ Arrêt demandé…');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+function bind() {
+  $('validateBtn').onclick = validateAndSaveKeys;
+  $('clearBtn').onclick = () => {
+    $('keysInput').value = '';
+    state.apiKeys = [];
+    storageDel(KEYS_STORAGE);
+    $('keyStatus').className = 'status';
+    $('keyStatusText').textContent = 'Aucune clé enregistrée';
+    $('keyBadge').textContent = '0 validée';
+    updateLaunchBtn();
+    toast('Clés effacées', 'warn');
+  };
+
+  $('launchBtn').onclick = runJournal;
+  $('stopBtn').onclick = stopGeneration;
+
+  $('topicInput').oninput = () => {
+    const v = ($('topicInput').value || '').trim() || 'actualité France';
+    $('topicBadge').textContent = v;
+  };
+
+  const handle = $('panelHandle');
+  const content = $('panelContent');
+  const toggle = $('panelToggle');
+  let open = false;
+  handle.onclick = (e) => {
+    if (e.target.tagName === 'BUTTON') return;
+    open = !open;
+    content.classList.toggle('hidden', !open);
+    toggle.textContent = (open ? '▲' : '▼') + ' CONSOLE';
+  };
+  $('copyConsoleBtn').onclick = (e) => {
+    e.stopPropagation();
+    const txt = state.debugLog.map(d => d.t + ' ' + d.m + (d.raw ? '\n' + d.raw : '')).join('\n');
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (er) {}
+    document.body.removeChild(ta);
+    toast(ok ? 'Console copiée' : 'Copie impossible', ok ? 'success' : 'error', 1500);
+  };
+  $('clearConsoleBtn').onclick = (e) => {
+    e.stopPropagation();
+    state.debugLog = [];
+    renderDebug();
+    toast('Console effacée', 'warn', 1200);
+  };
+
+  // Restore
+  try {
+    const saved = JSON.parse(storageGet(KEYS_STORAGE) || '[]');
+    if (Array.isArray(saved) && saved.length > 0) {
+      state.apiKeys = saved.filter(isValidKey);
+      $('keysInput').value = saved.join('\n');
+      if (state.apiKeys.length > 0) {
+        $('keyStatus').className = 'status ok';
+        $('keyStatusText').textContent = state.apiKeys.length + ' clé(s) restaurée(s)';
+        $('keyBadge').textContent = state.apiKeys.length + ' validée' + (state.apiKeys.length > 1 ? 's' : '');
+        $('rpmInfo').textContent = 'RPM cap ≈ ' + (state.apiKeys.length * 12);
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const t = storageGet(TOPIC_STORAGE);
+    if (t) $('topicInput').value = t;
+  } catch (e) {}
+
+  updateLaunchBtn();
+  updateProgressBar();
+
+  human('✦ Schiele Journal prêt · 4 tableaux par actualité · texte des 5W gravé en bas de chaque image');
+  debug('Schiele Journal v1 · modèle=' + MODEL_IMAGE + ' · size=' + IMAGE_SIZE + ' · 4 tableaux/news', 'api');
+  debug('Aucune image de référence · génération 100% texte-vers-image · analyse 5W par LLM', 'api');
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+else bind();
+</script>
+</body>
+</html>
